@@ -2,75 +2,19 @@
   {
     "title": "Guía básica de conceptos artísticos",
     "id": "guia-conceptos-artisticos",
-    "url": "nota.html?id=guia-conceptos-artisticos",
-    "type": [
-      "Informe"
-    ],
-    "works": [],
-    "genres": [],
-    "formats": [
-      "Serie de TV",
-      "OVA",
-      "ONA",
-      "Película",
-      "Novela ligera",
-      "Manga",
-      "Drama radiofónico"
-    ],
-    "contentUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/guia-conceptos-artisticos.html",
-    "summary": "Conceptos artísticos, formatos, tropos, clichés, gusto, calidad y hamparte.",
-    "menuTags": [
-      "Bitácoras/Informes",
-      "Manganime/OVAS y ONAS",
-      "Manganime/Películas",
-      "Manganime/Series de Anime",
-      "Manganime/Mangas",
-      "Cine y TV/Cine",
-      "Cine y TV/Series de TV"
-    ],
-    "publishedAt": "2026-10-11"
-  },
-  {
-    "title": "Quiénes somos",
-    "url": "quienes-somos.html",
-    "type": [
-      "Institucional"
-    ],
-    "works": [],
-    "genres": [],
-    "formats": [],
-    "menuTags": []
-  },
-  {
-    "title": "Nuestra trayectoria",
-    "url": "trayectoria.html",
-    "type": [
-      "Institucional"
-    ],
-    "works": [],
-    "genres": [],
-    "formats": [],
-    "menuTags": []
-  },
-  {
-    "title": "Descargo legal",
-    "url": "descargo-legal.html",
-    "type": [
-      "Institucional"
-    ],
-    "works": [],
-    "genres": [],
-    "formats": [],
-    "menuTags": []
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/guia-conceptos-artisticos.html",
+    "author": "",
+    "franchises": [],
+    "category": "Bitácoras/Informes",
+    "date": "11/10/2026",
+    "tags": []
   },
   {
     "title": "La importancia de la escritura y el respeto hacia ella",
     "id": "la-importancia-de-la-escritura",
-    "url": "nota.html?id=la-importancia-de-la-escritura",
-    "type": [
-      "Análisis"
-    ],
-    "works": [
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-de-la-escritura.html",
+    "author": "",
+    "franchises": [
       "Macross",
       "Robotech",
       "Chernobyl",
@@ -79,96 +23,60 @@
       "El Eternauta",
       "Vampiro: La Mascarada"
     ],
-    "genres": [
-      "Drama",
-      "Bélico",
-      "Ciencia ficción"
-    ],
-    "formats": [
-      "Juego de rol",
-      "Serie de TV",
-      "Película",
-      "Música",
-      "Artes visuales",
-      "Danza"
-    ],
-    "contentUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-de-la-escritura.html",
-    "summary": "Una reflexión sobre la escritura, la construcción de personajes y el lugar de la narración en distintas formas de arte.",
-    "menuTags": [
-      "Bitácoras/Análisis"
-    ],
-    "publishedAt": "2026-10-11T23:06:38-03:00"
+    "category": "Bitácoras/Análisis",
+    "date": "11/10/2026",
+    "tags": []
   },
   {
     "title": "El respeto hacia el arte y los artistas",
     "id": "el-respeto-hacia-el-arte-y-los-artistas",
-    "url": "nota.html?id=el-respeto-hacia-el-arte-y-los-artistas",
-    "type": [
-      "Informe"
-    ],
-    "works": [
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-del-arte.html",
+    "author": "",
+    "franchises": [
       "Macross",
       "Robotech",
       "Star Wars",
       "Candy Candy"
     ],
-    "genres": [],
-    "formats": [
-      "Fanart",
-      "Imagen digital",
-      "Meme",
-      "Comisión artística"
-    ],
-    "contentUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-del-arte.html",
-    "summary": "Una reflexión sobre el respeto hacia el arte, el fanart, la IA, la tecnología y el trabajo de los artistas.",
-    "menuTags": [
-      "Bitácoras/Informes"
-    ],
-    "publishedAt": "2026-10-12"
+    "category": "Bitácoras/Informes",
+    "date": "12/10/2026",
+    "tags": []
   },
   {
     "title": "Macross Shooting Insight",
     "id": "macross-shooting-insight",
-    "url": "nota.html?id=macross-shooting-insight",
-    "type": [
-      "Crítica"
-    ],
-    "works": [
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/macross-shooting-insight.html",
+    "author": "",
+    "franchises": [
       "Macross"
     ],
-    "genres": [],
-    "formats": [
-      "Videojuego"
-    ],
-    "contentUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/macross-shooting-insight.html",
-    "summary": "Una crítica a Macross Shooting Insight centrada en su lanzamiento, apartado visual, controles, jugabilidad y duración.",
-    "menuTags": [
-      "Bitácoras/Críticas",
-      "Juegos/Hangar de Macross"
-    ],
-    "publishedAt": "2026-10-12T23:05:26-03:00"
+    "category": "Juegos/Hangar VF",
+    "date": "12/10/2026",
+    "tags": []
   },
   {
     "title": "Como comenzar a ver Macross… y no morir en el intento v6.1",
     "id": "como-ver-macross",
-    "url": "nota.html?id=como-ver-macross",
-    "type": [
-      "Informe"
-    ],
-    "works": [
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/como-ver-macross.html",
+    "author": "",
+    "franchises": [
       "Macross"
     ],
-    "genres": [],
-    "formats": [
-      "Serie de TV",
-      "OVA",
-      "Película"
+    "category": "Bitácoras/Informes",
+    "date": "02/11/2026",
+    "tags": []
+  },
+  {
+    "title": "Es Macross II, una secuela infravalorada?",
+    "id": "es-macross-ii-una-secuela-infravalorada",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/es-macross-ii-una-secuela-infravalorada.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Macross II",
+      "Macross Chronicle"
     ],
-    "contentUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/como-ver-macross.html",
-    "summary": "Guía definitiva (versión 6.1) para comenzar a ver Macross sin morir en el intento. Incluye listas recomendadas y aclaraciones para nuevos espectadores.",
-    "menuTags": [
-      "Bitácoras/Informes"
-    ],
-    "publishedAt": "2026-11-02"
+    "category": "Bitácoras/Informes",
+    "date": "29/11/2026",
+    "tags": []
   }
 ]
