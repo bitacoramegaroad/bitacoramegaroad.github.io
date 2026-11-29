@@ -110,16 +110,40 @@
     try {
       const catalogUrl = new URL("data/publicaciones.json", document.baseURI);
       catalogUrl.searchParams.set("_", Date.now().toString());
-      const response = await fetch(catalogUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error("No se pudo cargar el catálogo.");
-      publications = await response.json();
-      await Promise.all(publications.map(async item => {
+      const catalogController = new AbortController();
+      const catalogTimeout = setTimeout(() => catalogController.abort(), 10000);
+      let response;
+      let catalog;
+      try {
+        response = await fetch(catalogUrl, { cache: "no-store", signal: catalogController.signal });
+        if (!response.ok) throw new Error("No se pudo cargar el catálogo.");
+        catalog = await response.json();
+      } finally {
+        clearTimeout(catalogTimeout);
+      }
+      publications = catalog;
+      fillFilters();
+      for (const [key, value] of Object.entries(initialFilters)) {
+        if (value && [...filters[key].options].some(option => option.value === value)) filters[key].value = value;
+      }
+      render();
+
+      await Promise.allSettled(publications.map(async item => {
         try {
           const contentUrl = item.githubUrl;
           if (!contentUrl) return;
-          const page = await fetch(contentUrl, { cache: "no-cache" });
-          if (!page.ok) return;
-          const source = new DOMParser().parseFromString(await page.text(), "text/html");
+          const articleController = new AbortController();
+          const articleTimeout = setTimeout(() => articleController.abort(), 10000);
+          let page;
+          let pageText;
+          try {
+            page = await fetch(contentUrl, { cache: "no-cache", signal: articleController.signal });
+            if (!page.ok) return;
+            pageText = await page.text();
+          } finally {
+            clearTimeout(articleTimeout);
+          }
+          const source = new DOMParser().parseFromString(pageText, "text/html");
           const content = source.querySelector(".document-content") || source.querySelector("main") || source.body;
           item.text = [...content.querySelectorAll("h1, h2, h3, h4, p, li, blockquote")].map(node => node.textContent).join(" ").replace(/\s+/g, " ").trim();
           const displayContent = content.cloneNode(true);
@@ -131,12 +155,10 @@
           item.previewHtml = safeContentHtml([...displayContent.querySelectorAll("p")].map(node => node.innerHTML).join(" "), contentUrl);
         } catch { item.text = ""; }
       }));
-      fillFilters();
-      for (const [key, value] of Object.entries(initialFilters)) {
-        if (value && [...filters[key].options].some(option => option.value === value)) filters[key].value = value;
-      }
       render();
-    } catch { status.textContent = "No se pudo cargar el catálogo de publicaciones."; }
+    } catch (error) {
+      status.textContent = error.name === "AbortError" ? "El catálogo tardó demasiado en responder. Recargá la página para intentar de nuevo." : "No se pudo cargar el catálogo de publicaciones.";
+    }
   }
   form.addEventListener("submit", event => { event.preventDefault(); render(); });
   input.addEventListener("input", render);
