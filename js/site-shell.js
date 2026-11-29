@@ -241,7 +241,9 @@
 
   async function loadChrome() {
     try {
-      const response = await fetch("includes/site-shell.html");
+      const shellUrl = new URL("includes/site-shell.html", document.baseURI);
+      shellUrl.searchParams.set("_", Date.now().toString());
+      const response = await fetch(shellUrl, { cache: "no-store" });
       if (!response.ok) throw new Error("No se pudo cargar la estructura compartida del sitio.");
       const fragment = new DOMParser().parseFromString(await response.text(), "text/html");
       const header = fragment.querySelector(".main-header");
@@ -356,27 +358,24 @@
     if (isHome) return;
     const form = search.querySelector("#site-search-form");
     const input = search.querySelector("#search-query");
-    const filters = ["type", "works", "genres", "formats"];
+    const filters = ["franchise"];
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const destination = new URL("index.html", window.location.href);
       if (input.value.trim()) destination.searchParams.set("q", input.value.trim());
       filters.forEach((key) => {
         const value = search.querySelector(`#filter-${key}`).value;
-        if (value) destination.searchParams.set(key === "type" ? "filterType" : `filter${key[0].toUpperCase()}${key.slice(1)}`, value);
+        if (value) destination.searchParams.set(`filter${key[0].toUpperCase()}${key.slice(1)}`, value);
       });
       destination.hash = "buscador";
       window.location.href = destination.href;
     });
-    fetch("data/publicaciones.json")
+    const catalogUrl = new URL("data/publicaciones.json", document.baseURI);
+    catalogUrl.searchParams.set("_", Date.now().toString());
+    fetch(catalogUrl, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : [])
       .then((publications) => {
-        const groups = {
-          type: ["Institucional", "Informe", "Crítica", "Análisis", ...publications.flatMap((item) => item.type || [])],
-          works: publications.flatMap((item) => item.works || []),
-          genres: publications.flatMap((item) => item.genres || []),
-          formats: publications.flatMap((item) => item.formats || [])
-        };
+        const groups = { franchise: publications.flatMap((item) => item.franchises || []) };
         filters.forEach((key) => {
           const select = search.querySelector(`#filter-${key}`);
           const label = select.options[0].textContent;
@@ -403,8 +402,6 @@
         });
         item.classList.toggle("active", opening);
         button.setAttribute("aria-expanded", String(opening));
-        const icon = button.querySelector(".toggle-icon");
-        if (icon) icon.textContent = opening ? "−" : "+";
       });
     });
   }
@@ -412,20 +409,15 @@
   function closeMenu(item) {
     item.classList.remove("active");
     const button = item.querySelector(":scope > .menu-header");
-    if (button) {
-      button.setAttribute("aria-expanded", "false");
-      const icon = button.querySelector(".toggle-icon");
-      if (icon) icon.textContent = "+";
-    }
+    if (button) button.setAttribute("aria-expanded", "false");
     item.querySelectorAll(":scope > .submenu > .menu-item").forEach(closeMenu);
   }
 
   function setupCategoryLinks(sidebar) {
-    sidebar.querySelectorAll("a[data-filter-type], a[data-filter-tag]").forEach((link) => {
+    sidebar.querySelectorAll("a[data-filter-tag]").forEach((link) => {
       link.addEventListener("click", (event) => {
         event.preventDefault();
         const destination = new URL("index.html", window.location.href);
-        if (link.dataset.filterType) destination.searchParams.set("filterType", link.dataset.filterType);
         if (link.dataset.filterTag) destination.searchParams.set("filterTag", link.dataset.filterTag);
         destination.hash = "buscador";
         window.location.href = destination.href;

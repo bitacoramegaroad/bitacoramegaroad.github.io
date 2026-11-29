@@ -31,13 +31,15 @@
   async function load() {
     try {
       if (!id) throw new Error("No se indicó qué publicación mostrar.");
-      const catalogResponse = await fetch("data/publicaciones.json");
+      const catalogUrl = new URL("data/publicaciones.json", document.baseURI);
+      catalogUrl.searchParams.set("_", Date.now().toString());
+      const catalogResponse = await fetch(catalogUrl, { cache: "no-store" });
       if (!catalogResponse.ok) throw new Error("No se pudo cargar el catálogo.");
       const catalog = await catalogResponse.json();
       const item = catalog.find(entry => entry.id === id);
-      if (!item || !item.contentUrl) throw new Error("No encontramos esa publicación.");
+      if (!item || !item.githubUrl) throw new Error("No encontramos esa publicación.");
 
-      const articleResponse = await fetch(item.contentUrl);
+      const articleResponse = await fetch(item.githubUrl, { cache: "no-cache" });
       if (!articleResponse.ok) throw new Error("La publicación no está disponible en este momento.");
       const source = new DOMParser().parseFromString(await articleResponse.text(), "text/html");
       const sourceContent = source.querySelector(".document-content");
@@ -53,7 +55,7 @@
       articleBody.querySelectorAll("h1").forEach(node => {
         if (node.textContent.trim() === articleTitle) node.remove();
       });
-      content.innerHTML = sanitize(articleBody.innerHTML, item.contentUrl);
+      content.innerHTML = sanitize(articleBody.innerHTML, item.githubUrl);
     } catch (error) {
       title.textContent = "Publicación no disponible";
       status.textContent = error.message || "No se pudo cargar la publicación.";
