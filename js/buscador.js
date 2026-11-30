@@ -69,7 +69,10 @@
     const query = normalize(input.value).split(/\s+/).filter(Boolean);
     const hasFilter = Object.values(filters).some(select => select.value);
     const isBrowsing = query.length || hasFilter || activeMenuTag;
-    const orderedPublications = [...publications].sort((a, b) => dateValue(b.date).localeCompare(dateValue(a.date)));
+    const orderedPublications = publications
+      .map((item, index) => ({ item, index }))
+      .sort((a, b) => dateValue(b.item.date).localeCompare(dateValue(a.item.date)) || b.index - a.index)
+      .map(entry => entry.item);
     const matches = orderedPublications.filter(item => {
       if (filters.franchise.value && !itemValues(item, "franchise").includes(filters.franchise.value)) return false;
       if (activeMenuTag && normalize(categoryValue(item)) !== normalize(activeMenuTag)) return false;
