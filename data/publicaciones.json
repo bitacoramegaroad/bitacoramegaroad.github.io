@@ -78,5 +78,21 @@
     "category": "Bitácoras/Informes",
     "date": "29/11/2026",
     "tags": []
+  },
+  {
+    "title": "El concepto del canon en Macross",
+    "id": "el-concepto-del-canon-en-macross",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/el-concepto-del-canon-en-macross.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Macross",
+      "Macross II"
+    ],
+    "category": "Bitácoras/Críticas",
+    "date": "29/11/2026",
+    "tags": [
+      "Shoji Kawamori",
+      "Canon"
+    ]
   }
 ]
