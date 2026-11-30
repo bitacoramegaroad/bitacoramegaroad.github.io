@@ -94,5 +94,54 @@
       "Shoji Kawamori",
       "Canon"
     ]
+  },
+  {
+    "title": "Basara Nekki no es un mal personaje",
+    "id": "basara-nekki-no-es-un-mal-personaje",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/basara-nekki-no-es-un-mal-personaje.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Macross 7"
+    ],
+    "category": "Bitácoras/Análisis",
+    "date": "30/11/2026",
+    "tags": []
+  },
+  {
+    "title": "Todos los protagonistas de Macross son insufribles?",
+    "id": "todos-los-protagonistas-de-macross-son-insufribles",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/los-protagonistas-de-macross-son-insufribles.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Macross 7",
+      "SDF Macross",
+      "Macross II",
+      "Macross Frontier",
+      "Macross Delta",
+      "Macross Zero",
+      "Macross Plus"
+    ],
+    "category": "Bitácoras/Análisis",
+    "date": "30/11/2026",
+    "tags": []
+  },
+  {
+    "title": "Kawamori no recuerda el amor",
+    "id": "kawamori-no-recuerda-el-amor",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/kawamori-no-recuerda-el-amor.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Macross 7",
+      "SDF Macross",
+      "Macross II",
+      "Macross Frontier",
+      "Macross Delta",
+      "Macross Zero",
+      "Macross Plus",
+      "Gundam IBO"
+    ],
+    "category": "Bitácoras/Análisis",
+    "date": "30/11/2026",
+    "tags": []
   }
 ]
