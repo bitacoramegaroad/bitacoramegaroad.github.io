@@ -1,204 +1,208 @@
-[
-  {
-    "title": "Guía básica de conceptos artísticos",
-    "id": "guia-conceptos-artisticos",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/guia-conceptos-artisticos.html",
-    "author": "",
-    "franchises": [],
-    "category": "Bitácoras/Informes",
-    "date": "11/10/2026",
-    "tags": []
-  },
-  {
-    "title": "La importancia de la escritura y el respeto hacia ella",
-    "id": "la-importancia-de-la-escritura",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-de-la-escritura.html",
-    "author": "",
-    "franchises": [
-      "Macross",
-      "Robotech",
-      "Chernobyl",
-      "Ven y Mira",
-      "The Last of Us",
-      "El Eternauta",
-      "Vampiro: La Mascarada"
-    ],
-    "category": "Bitácoras/Análisis",
-    "date": "11/10/2026",
-    "tags": []
-  },
-  {
-    "title": "El respeto hacia el arte y los artistas",
-    "id": "el-respeto-hacia-el-arte-y-los-artistas",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-del-arte.html",
-    "author": "",
-    "franchises": [
-      "Macross",
-      "Robotech",
-      "Star Wars",
-      "Candy Candy"
-    ],
-    "category": "Bitácoras/Informes",
-    "date": "12/10/2026",
-    "tags": []
-  },
-  {
-    "title": "Macross Shooting Insight",
-    "id": "macross-shooting-insight",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/macross-shooting-insight.html",
-    "author": "",
-    "franchises": [
-      "Macross"
-    ],
-    "category": "Juegos/Hangar VF",
-    "date": "12/10/2026",
-    "tags": []
-  },
-  {
-    "title": "Como comenzar a ver Macross… y no morir en el intento v6.1",
-    "id": "como-ver-macross",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/como-ver-macross.html",
-    "author": "",
-    "franchises": [
-      "Macross"
-    ],
-    "category": "Bitácoras/Informes",
-    "date": "02/11/2026",
-    "tags": []
-  },
-  {
-    "title": "Es Macross II, una secuela infravalorada?",
-    "id": "es-macross-ii-una-secuela-infravalorada",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/es-macross-ii-una-secuela-infravalorada.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Macross II",
-      "Macross Chronicle"
-    ],
-    "category": "Bitácoras/Informes",
-    "date": "29/11/2026",
-    "tags": []
-  },
-  {
-    "title": "El concepto del canon en Macross",
-    "id": "el-concepto-del-canon-en-macross",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/el-concepto-del-canon-en-macross.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Macross",
-      "Macross II"
-    ],
-    "category": "Bitácoras/Críticas",
-    "date": "29/11/2026",
-    "tags": [
-      "Shoji Kawamori",
-      "Canon"
-    ]
-  },
-  {
-    "title": "Basara Nekki no es un mal personaje",
-    "id": "basara-nekki-no-es-un-mal-personaje",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/basara-nekki-no-es-un-mal-personaje.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Macross 7"
-    ],
-    "category": "Bitácoras/Análisis",
-    "date": "30/11/2026",
-    "tags": []
-  },
-  {
-    "title": "Todos los protagonistas de Macross son insufribles?",
-    "id": "todos-los-protagonistas-de-macross-son-insufribles",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/los-protagonistas-de-macross-son-insufribles.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Macross 7",
-      "SDF Macross",
-      "Macross II",
-      "Macross Frontier",
-      "Macross Delta",
-      "Macross Zero",
-      "Macross Plus"
-    ],
-    "category": "Bitácoras/Análisis",
-    "date": "30/11/2026",
-    "tags": []
-  },
-  {
-    "title": "Kawamori no recuerda el amor",
-    "id": "kawamori-no-recuerda-el-amor",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/kawamori-no-recuerda-el-amor.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Macross 7",
-      "SDF Macross",
-      "Macross II",
-      "Macross Frontier",
-      "Macross Delta",
-      "Macross Zero",
-      "Macross Plus",
-      "Gundam IBO"
-    ],
-    "category": "Bitácoras/Análisis",
-    "date": "30/11/2026",
-    "tags": []
-  },
-  {
-    "title": "Que espero yo de una Macross?",
-    "id": "que-espero-yo-de-una-macross",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/que-espero-yo-de-una-macross.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "SDF Macross",
-      "Macross II",
-      "Macross Plus",
-      "Macross 7",
-      "Macross Zero",
-      "Macross Frontier",
-      "Macross Delta",
-      "Macross VFX",
-      "Macross M3",
-      "Macross 2036"
-    ],
-    "category": "Bitácoras/Críticas",
-    "date": "01/12/2026",
-    "tags": []
-  },
-    {
-    "title": "La tragedia de Robotech",
-    "id": "la-tragedia-de-robotech",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-tragedia-de-robotech.html",
-    "author": "Martín Burgos",
-    "franchises": [
-      "Robotech",
-      "Macross",
-      "Southern Cross",
-      "MOSPEADA",
-      "Heidi",
-      "Candy Candy",
-      "Mazinger Z",
-      "Macross II",
-      "Transformers",
-      "He-Man",
-      "Thundercats",
-      "G.I. Joe",
-      "Los Halcones Galácticos"
-    ],
-    "category": "Bitácoras/Críticas",
-    "date": "01/12/2026",
-    "tags": []
-  },
 {
-    "title": "La decadencia de los eventos en argentina.",
-    "id": "la-decadencia-de-los-eventos-en-argentina",
-    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-decadencia-de-los-eventos-en-argentina.html",
-    "author": "Bluegazer",
-    "franchises": [],
-    "category": "Protocultura/Argentina: No lo Entenderías",
-    "date": "06/09/2026",
-    "tags": [
-      "eventos",
-      "fandom"
-    ],
-  }
+  "featured": "la-decadencia-de-los-eventos-en-argentina",
+  "publications": [
+    {
+      "title": "Guía básica de conceptos artísticos",
+      "id": "guia-conceptos-artisticos",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/guia-conceptos-artisticos.html",
+      "author": "",
+      "franchises": [],
+      "category": "Bitácoras/Informes",
+      "date": "11/10/2026",
+      "tags": []
+    },
+    {
+      "title": "La importancia de la escritura y el respeto hacia ella",
+      "id": "la-importancia-de-la-escritura",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-de-la-escritura.html",
+      "author": "",
+      "franchises": [
+        "Macross",
+        "Robotech",
+        "Chernobyl",
+        "Ven y Mira",
+        "The Last of Us",
+        "El Eternauta",
+        "Vampiro: La Mascarada"
+      ],
+      "category": "Bitácoras/Análisis",
+      "date": "11/10/2026",
+      "tags": []
+    },
+    {
+      "title": "El respeto hacia el arte y los artistas",
+      "id": "el-respeto-hacia-el-arte-y-los-artistas",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-importancia-del-arte.html",
+      "author": "",
+      "franchises": [
+        "Macross",
+        "Robotech",
+        "Star Wars",
+        "Candy Candy"
+      ],
+      "category": "Bitácoras/Informes",
+      "date": "12/10/2026",
+      "tags": []
+    },
+    {
+      "title": "Macross Shooting Insight",
+      "id": "macross-shooting-insight",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/macross-shooting-insight.html",
+      "author": "",
+      "franchises": [
+        "Macross"
+      ],
+      "category": "Juegos/Hangar VF",
+      "date": "12/10/2026",
+      "tags": []
+    },
+    {
+      "title": "Como comenzar a ver Macross… y no morir en el intento v6.1",
+      "id": "como-ver-macross",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/como-ver-macross.html",
+      "author": "",
+      "franchises": [
+        "Macross"
+      ],
+      "category": "Bitácoras/Informes",
+      "date": "02/11/2026",
+      "tags": []
+    },
+    {
+      "title": "Es Macross II, una secuela infravalorada?",
+      "id": "es-macross-ii-una-secuela-infravalorada",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/es-macross-ii-una-secuela-infravalorada.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross II",
+        "Macross Chronicle"
+      ],
+      "category": "Bitácoras/Informes",
+      "date": "29/11/2026",
+      "tags": []
+    },
+    {
+      "title": "El concepto del canon en Macross",
+      "id": "el-concepto-del-canon-en-macross",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/el-concepto-del-canon-en-macross.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross",
+        "Macross II"
+      ],
+      "category": "Bitácoras/Críticas",
+      "date": "29/11/2026",
+      "tags": [
+        "Shoji Kawamori",
+        "Canon"
+      ]
+    },
+    {
+      "title": "Basara Nekki no es un mal personaje",
+      "id": "basara-nekki-no-es-un-mal-personaje",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/basara-nekki-no-es-un-mal-personaje.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross 7"
+      ],
+      "category": "Bitácoras/Análisis",
+      "date": "30/11/2026",
+      "tags": []
+    },
+    {
+      "title": "Todos los protagonistas de Macross son insufribles?",
+      "id": "todos-los-protagonistas-de-macross-son-insufribles",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/los-protagonistas-de-macross-son-insufribles.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross 7",
+        "SDF Macross",
+        "Macross II",
+        "Macross Frontier",
+        "Macross Delta",
+        "Macross Zero",
+        "Macross Plus"
+      ],
+      "category": "Bitácoras/Análisis",
+      "date": "30/11/2026",
+      "tags": []
+    },
+    {
+      "title": "Kawamori no recuerda el amor",
+      "id": "kawamori-no-recuerda-el-amor",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/kawamori-no-recuerda-el-amor.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross 7",
+        "SDF Macross",
+        "Macross II",
+        "Macross Frontier",
+        "Macross Delta",
+        "Macross Zero",
+        "Macross Plus",
+        "Gundam IBO"
+      ],
+      "category": "Bitácoras/Análisis",
+      "date": "30/11/2026",
+      "tags": []
+    },
+    {
+      "title": "Que espero yo de una Macross?",
+      "id": "que-espero-yo-de-una-macross",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/que-espero-yo-de-una-macross.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "SDF Macross",
+        "Macross II",
+        "Macross Plus",
+        "Macross 7",
+        "Macross Zero",
+        "Macross Frontier",
+        "Macross Delta",
+        "Macross VFX",
+        "Macross M3",
+        "Macross 2036"
+      ],
+      "category": "Bitácoras/Críticas",
+      "date": "01/12/2026",
+      "tags": []
+    },
+    {
+      "title": "La tragedia de Robotech",
+      "id": "la-tragedia-de-robotech",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-tragedia-de-robotech.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Robotech",
+        "Macross",
+        "Southern Cross",
+        "MOSPEADA",
+        "Heidi",
+        "Candy Candy",
+        "Mazinger Z",
+        "Macross II",
+        "Transformers",
+        "He-Man",
+        "Thundercats",
+        "G.I. Joe",
+        "Los Halcones Galácticos"
+      ],
+      "category": "Bitácoras/Críticas",
+      "date": "01/12/2026",
+      "tags": []
+    },
+    {
+      "title": "La decadencia de los eventos en argentina.",
+      "id": "la-decadencia-de-los-eventos-en-argentina",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-decadencia-de-los-eventos-en-argentina.html",
+      "author": "Bluegazer",
+      "franchises": [],
+      "category": "Protocultura/Argentina: No lo Entenderías",
+      "date": "06/09/2026",
+      "tags": [
+        "eventos",
+        "fandom"
+      ]
+    }
+  ]
+}
