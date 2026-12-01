@@ -60,10 +60,11 @@
   function renderPublicationCard(item) {
     return `<a class="publication-card" href="${noteLink(item)}" aria-label="Abrir nota: ${escapeHtml(item.title)}"><svg class="publication-card-insignia" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 3 C49 27 41 47 15 70 C32 70 44 79 50 97 C56 79 68 70 85 70 C59 47 51 27 50 3 Z" /><path class="publication-card-insignia-gap" d="M50 3 V97" /></svg><span>${escapeHtml(item.title)}</span></a>`;
   }
-  function renderFeaturedPublication(item) {
+  function renderFeaturedPublication(item, label = "") {
     const preview = item.previewHtml || "";
     const author = item.author ? `<p class="featured-publication-author"><strong>Autor:</strong> ${escapeHtml(item.author)}</p>` : "";
-    return `<article class="featured-publication"><h2><a href="${noteLink(item)}">${escapeHtml(item.title)}</a></h2>${author}<p class="featured-publication-preview">${preview}</p><a class="featured-publication-more" href="${noteLink(item)}">Leer nota completa <span aria-hidden="true">›</span></a></article>`;
+    const kicker = label ? `<p class="featured-publication-kicker">${escapeHtml(label)}</p>` : "";
+    return `<article class="featured-publication">${kicker}<h2><a href="${noteLink(item)}">${escapeHtml(item.title)}</a></h2>${author}<p class="featured-publication-preview">${preview}</p><a class="featured-publication-more" href="${noteLink(item)}">Leer nota completa <span aria-hidden="true">›</span></a></article>`;
   }
   function render() {
     const query = normalize(input.value).split(/\s+/).filter(Boolean);
@@ -79,10 +80,27 @@
       const haystack = normalize([item.title, item.text, item.author, categoryValue(item), ...itemValues(item, "franchises"), ...itemValues(item, "tags")].join(" "));
       return query.every(word => haystack.includes(word));
     });
-    const visible = isBrowsing ? matches : matches.filter(item => item.githubUrl).slice(0, 1);
+    const published = orderedPublications.filter(item => item.githubUrl);
+    const latest = published[0];
+    const visible = isBrowsing ? matches : (latest ? [latest] : []);
+    const homepageFeatured = !isBrowsing
+      ? published.find(item => item.featured && item.id !== latest?.id)
+      : null;
+    const olderPublications = !isBrowsing
+      ? published.filter(item => item.id !== latest?.id && item.id !== homepageFeatured?.id).slice(0, 4)
+      : [];
     output.classList.toggle("publication-catalog-list", Boolean(isBrowsing));
+    output.classList.toggle("publication-home-preview", !isBrowsing);
     output.innerHTML = visible.length
-      ? (isBrowsing ? visible.map(renderPublicationCard) : [renderFeaturedPublication(visible[0])]).join("")
+      ? (isBrowsing
+          ? visible.map(renderPublicationCard).join("")
+          : [
+              homepageFeatured ? renderFeaturedPublication(homepageFeatured, "Nota destacada") : "",
+              renderFeaturedPublication(latest),
+              olderPublications.length
+                ? `<section class="previous-publications" aria-label="Publicaciones anteriores"><h2>Publicaciones anteriores</h2><div class="publication-home-list">${olderPublications.map(renderPublicationCard).join("")}</div></section>`
+                : ""
+            ].join(""))
       : '<p class="search-empty">No encontramos publicaciones con esos términos y etiquetas.</p>';
     if (isBrowsing) {
       status.textContent = `${visible.length} ${visible.length === 1 ? "publicación encontrada" : "publicaciones encontradas"}`;
