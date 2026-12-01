@@ -143,5 +143,26 @@
     "category": "Bitácoras/Análisis",
     "date": "30/11/2026",
     "tags": []
+  },
+  {
+    "title": "Que espero yo de una Macross?",
+    "id": "que-espero-yo-de-una-macross",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/que-espero-yo-de-una-macross.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "SDF Macross",
+      "Macross II",
+      "Macross Plus",
+      "Macross 7",
+      "Macross Zero",
+      "Macross Frontier",
+      "Macross Delta",
+      "Macross VFX",
+      "Macross M3",
+      "Macross 2036"
+    ],
+    "category": "Bitácoras/Críticas",
+    "date": "01/12/2026",
+    "tags": []
   }
 ]
