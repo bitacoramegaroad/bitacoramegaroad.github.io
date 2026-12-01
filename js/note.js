@@ -28,6 +28,65 @@
     return wrapper.innerHTML;
   }
 
+  function youtubeEmbedUrl(value) {
+    let url;
+    try { url = new URL(value); } catch { return ""; }
+    if (url.protocol !== "https:") return "";
+
+    const host = url.hostname.toLowerCase();
+    const youtubeHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"]);
+    let videoId = "";
+    if (host === "youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (youtubeHosts.has(host)) {
+      if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+      else if (/^\/(?:shorts|embed|live)\//.test(url.pathname)) videoId = url.pathname.split("/")[2] || "";
+      else if (url.pathname === "/playlist") {
+        const listId = url.searchParams.get("list") || "";
+        return /^[A-Za-z0-9_-]{6,}$/.test(listId)
+          ? `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}`
+          : "";
+      }
+    } else {
+      return "";
+    }
+
+    return /^[A-Za-z0-9_-]{6,}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
+      : "";
+  }
+
+  function embedStandaloneYoutubeLinks(root) {
+    root.querySelectorAll("p > a[href]").forEach(link => {
+      const paragraph = link.parentElement;
+      const isOnlyContent = [...paragraph.childNodes].every(node =>
+        node === link || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())
+      );
+      if (!isOnlyContent) return;
+
+      const visibleUrl = link.textContent.trim();
+      let visibleHref = "";
+      try { visibleHref = new URL(visibleUrl).href; } catch { return; }
+      if (visibleHref !== link.href) return;
+
+      const embedUrl = youtubeEmbedUrl(link.href);
+      if (!embedUrl) return;
+
+      const frame = document.createElement("iframe");
+      frame.src = embedUrl;
+      frame.title = "Reproductor de YouTube";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+
+      const player = document.createElement("div");
+      player.className = "note-video-embed";
+      player.appendChild(frame);
+      paragraph.replaceWith(player);
+    });
+  }
+
   async function load() {
     try {
       if (!id) throw new Error("No se indicó qué publicación mostrar.");
@@ -56,6 +115,7 @@
         if (node.textContent.trim() === articleTitle) node.remove();
       });
       content.innerHTML = sanitize(articleBody.innerHTML, item.githubUrl);
+      embedStandaloneYoutubeLinks(content);
     } catch (error) {
       title.textContent = "Publicación no disponible";
       status.textContent = error.message || "No se pudo cargar la publicación.";
