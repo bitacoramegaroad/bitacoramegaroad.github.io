@@ -57,19 +57,27 @@
   }
 
   function embedStandaloneYoutubeLinks(root) {
-    root.querySelectorAll("p > a[href]").forEach(link => {
-      const paragraph = link.parentElement;
-      const isOnlyContent = [...paragraph.childNodes].every(node =>
-        node === link || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())
-      );
-      if (!isOnlyContent) return;
+    root.querySelectorAll("p").forEach(paragraph => {
+      const nodes = [...paragraph.childNodes];
+      const links = nodes.filter(node => node.nodeType === Node.ELEMENT_NODE && node.matches("a[href]"));
+      let videoUrl = "";
 
-      const visibleUrl = link.textContent.trim();
-      let visibleHref = "";
-      try { visibleHref = new URL(visibleUrl).href; } catch { return; }
-      if (visibleHref !== link.href) return;
+      if (links.length === 1 && nodes.every(node =>
+        node === links[0] || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())
+      )) {
+        const visibleUrl = links[0].textContent.trim().replace(/[.,!?;:]+$/u, "");
+        try {
+          if (new URL(visibleUrl).href === links[0].href) videoUrl = links[0].href;
+        } catch { return; }
+      } else if (links.length === 0 && nodes.every(node => node.nodeType === Node.TEXT_NODE)) {
+        const plainUrl = paragraph.textContent.trim().replace(/[.,!?;:]+$/u, "");
+        try {
+          const parsed = new URL(plainUrl);
+          if (parsed.href === plainUrl) videoUrl = parsed.href;
+        } catch { return; }
+      }
 
-      const embedUrl = youtubeEmbedUrl(link.href);
+      const embedUrl = youtubeEmbedUrl(videoUrl);
       if (!embedUrl) return;
 
       const frame = document.createElement("iframe");
