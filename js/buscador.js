@@ -10,6 +10,7 @@
   const clearButton = document.querySelector("#clear-search");
   if (!form || !input || !filters.franchise || !output || !status || !clearButton) return;
   let publications = [];
+  let featuredPublicationId = "";
   const pageParams = new URLSearchParams(window.location.search);
   let activeMenuTag = pageParams.get("filterTag") || "";
   input.value = pageParams.get("q") || "";
@@ -84,7 +85,7 @@
     const latest = published[0];
     const visible = isBrowsing ? matches : (latest ? [latest] : []);
     const homepageFeatured = !isBrowsing
-      ? published.find(item => item.featured && item.id !== latest?.id)
+      ? published.find(item => item.id === featuredPublicationId && item.id !== latest?.id)
       : null;
     const olderPublications = !isBrowsing
       ? published.filter(item => item.id !== latest?.id && item.id !== homepageFeatured?.id).slice(0, 4)
@@ -138,11 +139,12 @@
       try {
         response = await fetch(catalogUrl, { cache: "no-store", signal: catalogController.signal });
         if (!response.ok) throw new Error("No se pudo cargar el catálogo.");
-        catalog = await response.json();
+      catalog = await response.json();
       } finally {
         clearTimeout(catalogTimeout);
       }
-      publications = catalog;
+      publications = Array.isArray(catalog) ? catalog : (Array.isArray(catalog.publications) ? catalog.publications : []);
+      featuredPublicationId = Array.isArray(catalog) ? "" : (catalog.featured || "");
       fillFilters();
       for (const [key, value] of Object.entries(initialFilters)) {
         if (value && [...filters[key].options].some(option => option.value === value)) filters[key].value = value;

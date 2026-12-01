@@ -374,7 +374,10 @@
     catalogUrl.searchParams.set("_", Date.now().toString());
     fetch(catalogUrl, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : [])
-      .then((publications) => {
+      .then((catalog) => {
+        const publications = Array.isArray(catalog)
+          ? catalog
+          : (Array.isArray(catalog.publications) ? catalog.publications : []);
         const groups = { franchise: publications.flatMap((item) => item.franchises || []) };
         filters.forEach((key) => {
           const select = search.querySelector(`#filter-${key}`);

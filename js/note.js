@@ -102,7 +102,10 @@
       catalogUrl.searchParams.set("_", Date.now().toString());
       const catalogResponse = await fetch(catalogUrl, { cache: "no-store" });
       if (!catalogResponse.ok) throw new Error("No se pudo cargar el catálogo.");
-      const catalog = await catalogResponse.json();
+      const catalogData = await catalogResponse.json();
+      const catalog = Array.isArray(catalogData)
+        ? catalogData
+        : (Array.isArray(catalogData.publications) ? catalogData.publications : []);
       const item = catalog.find(entry => entry.id === id);
       if (!item || !item.githubUrl) throw new Error("No encontramos esa publicación.");
 
