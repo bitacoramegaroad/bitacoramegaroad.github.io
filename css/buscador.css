@@ -849,6 +849,11 @@ color: var(--mr-accent); font-family: var(--mr-font-display); font-size: clamp(1
 line-height: 1.6;
 }
 .document-content p { margin: 0 0 1.1em; }
+.document-content .note-video-embed {
+  width: 100%; max-width: 800px; aspect-ratio: 16 / 9; margin: 1.5em auto;
+  overflow: hidden; background: #000; border: 1px solid rgba(var(--mr-accent-rgb), .35);
+}
+.document-content .note-video-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
 .document-content .document-lead { color: #eaf3f5; font-size: 17px; }
 .document-content .document-closing { margin-top: 24px; color: var(--mr-accent); font-weight: 600; }
 .document-content blockquote {
