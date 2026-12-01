@@ -164,5 +164,29 @@
     "category": "Bitácoras/Críticas",
     "date": "01/12/2026",
     "tags": []
+  },
+    {
+    "title": "La tragedia de Robotech",
+    "id": "la-tragedia-de-robotech",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-tragedia-de-robotech.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "Robotech",
+      "Macross",
+      "Southern Cross",
+      "MOSPEADA",
+      "Heidi",
+      "Candy Candy",
+      "Mazinger Z",
+      "Macross II",
+      "Transformers",
+      "He-Man",
+      "Thundercats",
+      "G.I. Joe",
+      "Los Halcones Galácticos"
+    ],
+    "category": "Bitácoras/Críticas",
+    "date": "01/12/2026",
+    "tags": []
   }
 ]
