@@ -4,24 +4,16 @@
   if (window.__megaroadVisitTrackerLoaded) return;
   window.__megaroadVisitTrackerLoaded = true;
 
-  // Keep this URL in sync with the Trivia Apps Script deployment.
+  // Visit logging endpoint deployed as a Google Apps Script web app.
   const VISIT_API_URL = "https://script.google.com/macros/s/AKfycby-nzIrx6g3ekYuE7feHeAQkk59wCddwv5PMgkGNBx0SDTLhu8xgHQsgeoasWMdU8X_aw/exec";
   const VISITOR_KEY = "megaroad_visitor_id_v1";
   const SESSION_KEY = "megaroad_session_id_v1";
-  const EXCLUDED_KEY = "megaroad_visits_excluded_v1";
 
   function randomId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
     const bytes = new Uint8Array(16);
     window.crypto.getRandomValues(bytes);
     return [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
-  }
-
-  function applyTrackingPreference() {
-    const preference = new URLSearchParams(location.search).get("visitTracking");
-    if (preference === "off") localStorage.setItem(EXCLUDED_KEY, "1");
-    if (preference === "on") localStorage.removeItem(EXCLUDED_KEY);
-    return localStorage.getItem(EXCLUDED_KEY) === "1";
   }
 
   function getIds() {
@@ -76,7 +68,6 @@
 
   async function recordPageView() {
     try {
-      if (applyTrackingPreference()) return;
       const ids = getIds();
       const locationData = await getApproximateLocation();
       const payload = {
@@ -100,8 +91,8 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-    } catch {
-      // Analytics errors must never interrupt the page.
+    } catch (error) {
+      console.error("No se pudo registrar la visita:", error);
     }
   }
 
