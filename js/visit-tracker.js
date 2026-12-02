@@ -2,7 +2,7 @@
   "use strict";
 
   // Keep this URL in sync with the Trivia Apps Script deployment.
-  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycbxT5HTSx-wxrxqDS5RfCpDkCKfgwcIkM0a5JggoY2WSeRo_7WRwlLrcrMJ5_RWgJQoAaQ/exec";
+  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycbwJ_ePMEqzCUZ0AmpudTScpOiLpvemwKYwS7LvrydO6-igFXrwyxe0qA7qQZp55IiSz2A/exec";
   const VISITOR_KEY = "megaroad_visitor_id_v1";
   const SESSION_KEY = "megaroad_session_id_v1";
   const EXCLUDED_KEY = "megaroad_visits_excluded_v1";
