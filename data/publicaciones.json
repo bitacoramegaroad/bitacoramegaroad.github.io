@@ -203,6 +203,15 @@
         "eventos",
         "fandom"
       ]
-    }
-  ]
-}
+    },
+  {
+    "title": "La espiritualidad japonesa.",
+    "id": "la-espiritualidad-japonesa",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-espiritualidad-japonesa.html",
+    "author": "Bluegazer",
+    "franchises": [],
+    "category": "Protocultura/Yamete Kudasai!!",
+    "date": "14/06/2026",
+    "tags": []
+  }
+]
