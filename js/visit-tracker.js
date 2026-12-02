@@ -5,7 +5,7 @@
   window.__megaroadVisitTrackerLoaded = true;
 
   // Visit logging endpoint deployed as a Google Apps Script web app.
-  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycby-nzIrx6g3ekYuE7feHeAQkk59wCddwv5PMgkGNBx0SDTLhu8xgHQsgeoasWMdU8X_aw/exec";
+  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycbyFXzEglcNDCV6Gpx8kAW5MX7pqDbjNU3BW6eFzkO9QKMXTFxV3SqT1V1O4o_clsNrfCg/exec";
   const VISITOR_KEY = "megaroad_visitor_id_v1";
   const SESSION_KEY = "megaroad_session_id_v1";
 
@@ -84,13 +84,10 @@
         language: navigator.language || ""
       };
 
-      await fetch(VISIT_API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
+      const visitUrl = new URL(VISIT_API_URL);
+      Object.entries(payload).forEach(([key, value]) => visitUrl.searchParams.set(key, String(value)));
+      visitUrl.searchParams.set("_", Date.now().toString());
+      await fetch(visitUrl, { method: "GET", mode: "no-cors", cache: "no-store", keepalive: true });
     } catch (error) {
       console.error("No se pudo registrar la visita:", error);
     }
