@@ -1,4 +1,12 @@
 (() => {
+  if (!document.querySelector('script[data-visit-tracker]')) {
+    const tracker = document.createElement("script");
+    tracker.src = new URL("js/visit-tracker.js", document.baseURI).href;
+    tracker.dataset.visitTracker = "true";
+    tracker.async = false;
+    document.head.appendChild(tracker);
+  }
+
   const returnLabel = "Regresar a la Bitácora";
   const homeUrl = "https://bitacoramegaroad.github.io/";
   document.querySelectorAll('.nav-bottom a[href$="index.html"], .nav-bottom a[href="https://bitacoramegaroad.github.io/"], footer a[href$="index.html"], footer a[href="https://bitacoramegaroad.github.io/"], a#btnBitacora, a#close-button')

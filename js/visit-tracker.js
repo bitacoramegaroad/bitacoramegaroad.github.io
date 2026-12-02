@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  if (window.__megaroadVisitTrackerLoaded) return;
+  window.__megaroadVisitTrackerLoaded = true;
+
   // Keep this URL in sync with the Trivia Apps Script deployment.
   const VISIT_API_URL = "https://script.google.com/macros/s/AKfycbwJ_ePMEqzCUZ0AmpudTScpOiLpvemwKYwS7LvrydO6-igFXrwyxe0qA7qQZp55IiSz2A/exec";
   const VISITOR_KEY = "megaroad_visitor_id_v1";
