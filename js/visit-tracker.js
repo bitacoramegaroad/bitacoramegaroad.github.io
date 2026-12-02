@@ -5,7 +5,7 @@
   window.__megaroadVisitTrackerLoaded = true;
 
   // Keep this URL in sync with the Trivia Apps Script deployment.
-  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycbwJ_ePMEqzCUZ0AmpudTScpOiLpvemwKYwS7LvrydO6-igFXrwyxe0qA7qQZp55IiSz2A/exec";
+  const VISIT_API_URL = "https://script.google.com/macros/s/AKfycby-nzIrx6g3ekYuE7feHeAQkk59wCddwv5PMgkGNBx0SDTLhu8xgHQsgeoasWMdU8X_aw/exec";
   const VISITOR_KEY = "megaroad_visitor_id_v1";
   const SESSION_KEY = "megaroad_session_id_v1";
   const EXCLUDED_KEY = "megaroad_visits_excluded_v1";
