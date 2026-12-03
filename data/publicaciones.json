@@ -204,7 +204,7 @@
         "fandom"
       ]
     },
-  {
+    {
     "title": "La espiritualidad japonesa.",
     "id": "la-espiritualidad-japonesa",
     "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/la-espiritualidad-japonesa.html",
@@ -216,6 +216,18 @@
              "sociedad",
              "espiritualidad"
           ]
-        }
+        },
+  {
+    "title": "En defensa de los últimos 10 episodios de Macross TV",
+    "id": "en-defensa-de-los-ultimos-10-episodios-de-macross-tv",
+    "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/en-defensa-de-los-ultimos-10-episodios-de-macross-tv.html",
+    "author": "Martín Burgos",
+    "franchises": [
+      "SDF Macross TV"
+    ],
+    "category": "Bitácoras/Críticas",
+    "date": "03/12/2026",
+    "tags": []
+  }
       ]
     }
