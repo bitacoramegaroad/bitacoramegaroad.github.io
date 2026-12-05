@@ -228,18 +228,6 @@
       "category": "Bitácoras/Críticas",
       "date": "03/12/2026",
       "tags": []
-    },
-    {
-      "title": "Prueba borrar",
-      "id": "prueba-borrar",
-      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/prueba-borrar.html",
-      "author": "Borrar prueba",
-      "franchises": [
-        "Borrar"
-      ],
-      "category": "Bitácoras/Informes",
-      "date": "01/01/2020",
-      "tags": []
     }
   ]
 }
