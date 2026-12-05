@@ -216,6 +216,20 @@
       "category": "Bitácoras/Críticas",
       "date": "03/12/2026",
       "tags": []
+    },
+    {
+      "title": "Macross Shooting Insight",
+      "id": "macross-shooting-insight",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/macross-shooting-insight.html",
+      "author": "Martín Burgos",
+      "franchises": [
+        "Macross Shooting Insight"
+      ],
+      "category": "Juegos/Hangar VF",
+      "date": "12/10/2026",
+      "tags": [
+        "Videojuegos"
+      ]
     }
   ]
 }
