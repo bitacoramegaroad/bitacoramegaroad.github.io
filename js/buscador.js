@@ -10,7 +10,6 @@
   const clearButton = document.querySelector("#clear-search");
   if (!form || !input || !filters.franchise || !output || !status || !clearButton) return;
   let publications = [];
-  let featuredPublicationId = "";
   const pageParams = new URLSearchParams(window.location.search);
   let activeMenuTag = pageParams.get("filterTag") || "";
   input.value = pageParams.get("q") || "";
@@ -84,11 +83,8 @@
     const published = orderedPublications.filter(item => item.githubUrl);
     const latest = published[0];
     const visible = isBrowsing ? matches : (latest ? [latest] : []);
-    const homepageFeatured = !isBrowsing
-      ? published.find(item => item.id === featuredPublicationId && item.id !== latest?.id)
-      : null;
     const olderPublications = !isBrowsing
-      ? published.filter(item => item.id !== latest?.id && item.id !== homepageFeatured?.id).slice(0, 4)
+      ? published.filter(item => item.id !== latest?.id).slice(0, 4)
       : [];
     output.classList.toggle("publication-catalog-list", Boolean(isBrowsing));
     output.classList.toggle("publication-home-preview", !isBrowsing);
@@ -96,7 +92,6 @@
       ? (isBrowsing
           ? visible.map(renderPublicationCard).join("")
           : [
-              homepageFeatured ? renderFeaturedPublication(homepageFeatured, "Nota destacada") : "",
               renderFeaturedPublication(latest),
               olderPublications.length
                 ? `<section class="previous-publications" aria-label="Publicaciones anteriores"><h2>Publicaciones anteriores</h2><div class="publication-home-list">${olderPublications.map(renderPublicationCard).join("")}</div></section>`
@@ -144,7 +139,6 @@
         clearTimeout(catalogTimeout);
       }
       publications = Array.isArray(catalog) ? catalog : (Array.isArray(catalog.publications) ? catalog.publications : []);
-      featuredPublicationId = Array.isArray(catalog) ? "" : (catalog.featured || "");
       fillFilters();
       for (const [key, value] of Object.entries(initialFilters)) {
         if (value && [...filters[key].options].some(option => option.value === value)) filters[key].value = value;
