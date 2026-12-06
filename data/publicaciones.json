@@ -243,6 +243,20 @@
         "fanart",
         "arte"
       ]
+    },
+    {
+      "title": "Las paginas de noticias otakus, el nopor japones y la famila japonesa.",
+      "id": "las-paginas-de-noticias-otakus-el-nopor-japones-y-la-famila-japonesa",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/las-paginas-de-noticias-otakus-el-nopor-japones-y-la-famila-japonesa.html",
+      "author": "Bluegazer",
+      "franchises": [],
+      "category": "Protocultura/Yamete Kudasai!!",
+      "date": "05/12/2026",
+      "tags": [
+        "otakus",
+        "nopor",
+        "familia"
+      ]
     }
   ]
 }
