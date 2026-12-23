@@ -304,6 +304,27 @@
         "fanfiction",
         "fanart"
       ]
+    },
+    {
+      "title": "El problema no es la IA. Es la gente.",
+      "id": "el-problema-no-es-la-ia-es-la-gente",
+      "githubUrl": "https://raw.githubusercontent.com/bitacoramegaroad/Archivos-del-Megaroad/main/el-problema-no-es-la-ia-es-la-gente.html",
+      "author": "Bluegazer",
+      "franchises": [
+        "macross",
+        "gunbuster",
+        "bubblegumcrisis"
+      ],
+      "category": "Bitácoras/Críticas",
+      "date": "23/12/2026",
+      "tags": [
+        "anime",
+        "ia",
+        "inteligencia",
+        "artificial",
+        "animacion",
+        "cellshading"
+      ]
     }
   ]
 }
