@@ -5,14 +5,31 @@
   const empty = document.querySelector("#pdf-empty");
   const status = document.querySelector("#pdf-status");
   const title = document.querySelector("#lecturas-titulo");
+  const debugLog = document.querySelector("#debug-log");
   let torrentClientPromise;
   let activeTorrentClient;
   let unarchiverPromise;
+  let jsZipPromise;
   let currentArchive;
   let currentArchiveUrl = "";
   let currentTorrentFileUrl = "";
   let currentBookKeyHandler;
   let currentPdfDocument;
+  let currentBookPageUrls = [];
+
+  function logEvent(message, level = "INFO") {
+    const stamp = new Date().toLocaleTimeString();
+    const line = `[${stamp}] [${level}] ${message}`;
+    console[level === "ERROR" ? "error" : level === "WARN" ? "warn" : "info"](line);
+    if (!debugLog) return;
+    if (debugLog.textContent === "Iniciando la Biblioteca Online…") debugLog.textContent = "";
+    debugLog.textContent += `${line}\n`;
+    debugLog.scrollTop = debugLog.scrollHeight;
+  }
+
+  document.querySelector("#clear-debug")?.addEventListener("click", () => {
+    if (debugLog) debugLog.textContent = "Registro limpiado. Los nuevos eventos aparecerán acá.\n";
+  });
 
   function getUnarchiver() {
     if (typeof Unarchiver !== "undefined") return Unarchiver;
@@ -34,6 +51,7 @@
 
   function loadUnarchiver(format) {
     if (!unarchiverPromise) {
+      logEvent("Cargando el extractor de archivos ZIP/RAR para este navegador.");
       unarchiverPromise = new Promise((resolve, reject) => {
         const loadedReader = getUnarchiver();
         if (loadedReader) return resolve(loadedReader);
@@ -53,6 +71,21 @@
     });
   }
 
+  function loadJsZip() {
+    if (!jsZipPromise) {
+      logEvent("Buscando JSZip local para leer el CBZ; el lector RAR queda independiente.");
+      const JSZip = window.JSZip;
+      if (!JSZip?.loadAsync) {
+        const error = new Error("No se encontró js/vendor/jszip-3.10.1.min.js.");
+        logEvent(error.message, "ERROR");
+        return Promise.reject(error);
+      }
+      logEvent("JSZip local quedó listo para extraer páginas del CBZ.");
+      jsZipPromise = Promise.resolve(JSZip);
+    }
+    return jsZipPromise;
+  }
+
   async function loadPdfJs() {
     if (!window.pdfReaderPromise) {
       window.pdfReaderPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs").then(pdfjs => {
@@ -66,7 +99,10 @@
   async function renderBook(pages, label, preview, message, direction = "ltr") {
     if (!pages.length) throw new Error("El tomo no contiene páginas que se puedan mostrar.");
     preview.replaceChildren();
-    status.textContent = `${label} — ${pages.length} páginas. Usá los botones o las flechas del teclado.`;
+    const spreadCount = Math.ceil(pages.length / 2);
+    status.textContent = `${label} — ${pages.length} páginas.`;
+    currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
+    currentBookPageUrls = [];
     if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
     if (currentTorrentFileUrl) URL.revokeObjectURL(currentTorrentFileUrl);
     currentArchiveUrl = "";
@@ -80,11 +116,19 @@
     stage.className = "book-stage";
     const sheet = document.createElement("div");
     sheet.className = "book-sheet";
-    const image = document.createElement("img");
-    image.className = "book-page-image";
-    image.alt = "";
-    image.draggable = false;
-    sheet.append(image);
+    const leftPage = document.createElement("div");
+    const rightPage = document.createElement("div");
+    leftPage.className = rightPage.className = "book-page";
+    const leftImage = document.createElement("img");
+    const rightImage = document.createElement("img");
+    for (const image of [leftImage, rightImage]) {
+      image.className = "book-page-image";
+      image.alt = "";
+      image.draggable = false;
+    }
+    leftPage.append(leftImage);
+    rightPage.append(rightImage);
+    sheet.append(leftPage, rightPage);
     const previous = document.createElement("button");
     previous.type = "button";
     previous.className = "book-nav book-nav-previous";
@@ -104,8 +148,8 @@
     book.append(stage, controls);
     preview.append(book);
 
-    let index = 0;
-    let lastIndex = 0;
+    let spreadIndex = 0;
+    let lastSpreadIndex = 0;
     const stepBack = direction === "rtl" ? "→ Anterior" : "← Anterior";
     const stepForward = direction === "rtl" ? "Siguiente ←" : "Siguiente →";
     previous.textContent = "‹";
@@ -115,31 +159,53 @@
     back.textContent = stepBack;
     forward.textContent = stepForward;
 
-    async function goTo(nextIndex, animate = true) {
-      lastIndex = index;
-      index = Math.max(0, Math.min(nextIndex, pages.length - 1));
-      message.textContent = `Preparando página ${index + 1} de ${pages.length}…`;
-      const pageBlob = await pages[index].getBlob();
-      const url = URL.createObjectURL(pageBlob);
-      if (currentBookPageUrl) URL.revokeObjectURL(currentBookPageUrl);
-      currentBookPageUrl = url;
-      image.classList.remove("book-page-turn-forward", "book-page-turn-backward");
-      if (animate) {
-        void image.offsetWidth;
-        image.classList.add(index > lastIndex ? "book-page-turn-forward" : "book-page-turn-backward");
+    async function setImage(image, pageIndex) {
+      if (pageIndex >= pages.length) {
+        image.removeAttribute("src");
+        image.hidden = true;
+        return;
       }
+      image.hidden = false;
+      const pageBlob = await pages[pageIndex].getBlob();
+      const url = URL.createObjectURL(pageBlob);
+      currentBookPageUrls.push(url);
       image.src = url;
-      image.alt = `${label}, página ${index + 1}`;
-      counter.textContent = `${index + 1} / ${pages.length}`;
-      previous.disabled = index === 0;
-      next.disabled = index === pages.length - 1;
-      back.disabled = index === 0;
-      forward.disabled = index === pages.length - 1;
-      message.textContent = pages[index].name || `${label} — página ${index + 1}`;
+      image.alt = `${label}, página ${pageIndex + 1}`;
     }
 
-    const previousPage = () => { if (index > 0) void goTo(index - 1); };
-    const nextPage = () => { if (index < pages.length - 1) void goTo(index + 1); };
+    async function goTo(nextIndex, animate = true) {
+      lastSpreadIndex = spreadIndex;
+      spreadIndex = Math.max(0, Math.min(nextIndex, spreadCount - 1));
+      const first = spreadIndex * 2;
+      const second = first + 1;
+      const leftIndex = direction === "rtl" ? second : first;
+      const rightIndex = direction === "rtl" ? first : second;
+      const visibleIndices = [first, second].filter(pageIndex => pageIndex < pages.length);
+      message.textContent = `Preparando páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")}…`;
+      currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
+      currentBookPageUrls = [];
+      const turnClass = animate ? (spreadIndex > lastSpreadIndex ? "book-page-turn-forward" : "book-page-turn-backward") : "";
+      for (const image of [leftImage, rightImage]) image.classList.remove("book-page-turn-forward", "book-page-turn-backward");
+      await Promise.all([setImage(leftImage, leftIndex), setImage(rightImage, rightIndex)]);
+      if (turnClass) {
+        for (const image of [leftImage, rightImage]) {
+          void image.offsetWidth;
+          image.classList.add(turnClass);
+        }
+      }
+      counter.textContent = visibleIndices.length === 1
+        ? `${visibleIndices[0] + 1} / ${pages.length}`
+        : `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`;
+      previous.disabled = spreadIndex === 0;
+      next.disabled = spreadIndex === spreadCount - 1;
+      back.disabled = spreadIndex === 0;
+      forward.disabled = spreadIndex === spreadCount - 1;
+      message.textContent = `${label} — ${counter.textContent}`;
+      logEvent(`Visor: páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")} de ${pages.length}.`);
+    }
+
+    const previousPage = () => { if (spreadIndex > 0) void goTo(spreadIndex - 1); };
+    const nextPage = () => { if (spreadIndex < spreadCount - 1) void goTo(spreadIndex + 1); };
     previous.addEventListener("click", previousPage);
     back.addEventListener("click", previousPage);
     next.addEventListener("click", nextPage);
@@ -149,17 +215,38 @@
       if (event.key === "ArrowRight") (direction === "rtl" ? previousPage : nextPage)();
     };
     document.addEventListener("keydown", currentBookKeyHandler);
+    logEvent(`Visor preparado: ${label}; ${pages.length} páginas en ${spreadCount} aperturas dobles; dirección ${direction === "rtl" ? "manga (derecha a izquierda)" : "izquierda a derecha"}.`);
     await goTo(0, false);
   }
-
-  let currentBookPageUrl = "";
 
   async function showArchive(blob, fileName, preview, message) {
     const extension = fileName.toLowerCase().endsWith(".cbz") ? "zip" : "rar";
     message.textContent = `Abriendo ${fileName}…`;
     preview.replaceChildren();
     try {
+      if (extension === "zip") {
+        logEvent(`Abriendo CBZ “${fileName}” con JSZip (${(blob.size / 1048576).toFixed(1)} MiB).`);
+        const JSZip = await loadJsZip();
+        const archive = await JSZip.loadAsync(blob);
+        const pages = Object.values(archive.files)
+          .filter(entry => !entry.dir && !/(^|\/)(?:__MACOSX|\.DS_Store)(?:\/|$)/i.test(entry.name) && !/(^|\/)\._/i.test(entry.name) && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+        if (!pages.length) throw new Error("El CBZ no contiene páginas JPG, PNG, WEBP o GIF.");
+        logEvent(`CBZ leído con JSZip: ${pages.length} páginas. Primera: ${pages[0].name}; última: ${pages[pages.length - 1].name}.`);
+        const pageItems = pages.map(entry => ({
+          name: entry.name,
+          getBlob: async () => {
+            const bytes = await entry.async("uint8array");
+            const extension = entry.name.split(".").pop().toLowerCase();
+            const mime = extension === "jpg" || extension === "jpeg" ? "image/jpeg" : `image/${extension}`;
+            return new Blob([bytes], { type: mime });
+          }
+        }));
+        await renderBook(pageItems, fileName, preview, message, "rtl");
+        return true;
+      }
       const reader = await loadUnarchiver(extension);
+      logEvent(`Extractor listo; abriendo ${extension.toUpperCase()} “${fileName}” (${(blob.size / 1048576).toFixed(1)} MiB).`);
       if (currentArchive) {
         try { reader.close(currentArchive); } catch { /* ya estaba cerrado */ }
         currentArchive = null;
@@ -169,6 +256,7 @@
         .filter(entry => entry.is_file && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       if (!pages.length) throw new Error("El archivo no contiene páginas JPG, PNG, WEBP o GIF.");
+      logEvent(`Archivo comprimido leído: CBR/RAR “${fileName}”; ${pages.length} páginas de imagen. Primera: ${pages[0].name}; última: ${pages[pages.length - 1].name}.`);
       await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.read() })), fileName, preview, message, "rtl");
       return true;
     } catch (error) {
@@ -179,6 +267,7 @@
 
   function showArchiveError(error) {
     console.error("No se pudo abrir el archivo de lectura:", error);
+    logEvent(`Falló la extracción del archivo comprimido: ${error.message || error}`, "ERROR");
     const message = document.querySelector(".torrent-message");
     if (message) message.textContent = `No se pudo abrir el archivo: ${error.message || "formato no compatible"}`;
   }
@@ -192,17 +281,20 @@
       message.textContent = "El enlace del archivo no es válido.";
       return;
     }
-    status.textContent = "Descargando el archivo para extraer sus páginas…";
+    status.textContent = "Preparando el tomo…";
     message.textContent = "Descargando archivo…";
     try {
+      logEvent(`Intentando leer el archivo externo ${id} como archivo comprimido.`);
       const response = await fetch(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`);
       if (!response.ok) throw new Error("Google Drive no permitió descargar el archivo.");
-      await showArchive(await response.blob(), label, preview, message);
+      const opened = await showArchive(await response.blob(), label, preview, message);
+      if (!opened) throw new Error("El archivo se descargó, pero no se pudieron extraer sus páginas.");
       status.textContent = "Archivo abierto.";
     } catch (error) {
-      message.textContent = "Google Drive no permite que esta página lea el archivo directamente. Para abrir este CBR/CBZ, usá su copia del torrent o alojalo en un servidor que permita lectura desde la web.";
-      status.textContent = "El servidor externo bloqueó la lectura del archivo.";
+      message.textContent = "No se pudo abrir este ejemplar en este momento.";
+      status.textContent = "No se pudo abrir este ejemplar en este momento.";
       console.warn("No se pudo leer el archivo externo desde el navegador:", error);
+      logEvent(`El servidor externo rechazó la lectura del archivo (CORS/permisos): ${error.message || error}`, "ERROR");
     }
   }
 
@@ -261,12 +353,17 @@
 
   async function loadTorrentClient() {
     if (!torrentClientPromise) {
+      logEvent("Cargando WebTorrent para navegador; requiere rastreadores WebSocket y pares compatibles.");
       torrentClientPromise = import("https://esm.sh/webtorrent@3.0.21/dist/webtorrent.min.js")
         .then(module => {
           const WebTorrent = module.default;
           if (!WebTorrent) throw new Error("No se pudo iniciar el lector de torrents.");
           activeTorrentClient ||= new WebTorrent();
+          logEvent("WebTorrent quedó listo.");
           return activeTorrentClient;
+        }).catch(error => {
+          logEvent(`No se pudo cargar WebTorrent: ${error.message || error}`, "ERROR");
+          throw error;
         });
     }
     return torrentClientPromise;
@@ -289,7 +386,10 @@
     }
     if (extension === "cbr" || extension === "cbz") {
       message.textContent = `Descargando ${name} para extraer sus páginas…`;
-      try { return await showArchive(await file.blob(), name, preview, message); }
+      try {
+        logEvent(`Seleccionado desde torrent: ${name} (${extension.toUpperCase()}), ${(file.length / 1048576).toFixed(1)} MiB.`);
+        return await showArchive(await file.blob(), name, preview, message);
+      }
       catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; return false; }
     }
     if (!["pdf", "png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
@@ -297,11 +397,13 @@
     }
     try {
       if (extension === "pdf") {
+        logEvent(`Seleccionado desde torrent: ${name} (PDF), ${(file.length / 1048576).toFixed(1)} MiB.`);
         message.textContent = `Preparando ${name}…`;
         const pdfjs = await loadPdfJs();
         const bytes = new Uint8Array(await file.blob().then(blob => blob.arrayBuffer()));
         currentPdfDocument?.destroy?.();
         currentPdfDocument = await pdfjs.getDocument({ data: bytes }).promise;
+        logEvent(`PDF abierto: ${currentPdfDocument.numPages} páginas.`);
         const pages = Array.from({ length: currentPdfDocument.numPages }, (_, pageIndex) => ({
           name: `${name} — página ${pageIndex + 1}`,
           getBlob: async () => {
@@ -323,11 +425,13 @@
       } else {
         const imageFiles = torrentFiles.filter(candidate => /\.(jpe?g|png|webp|gif)$/i.test(candidate.name))
           .sort((a, b) => (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
+        logEvent(`Usando carpeta de imágenes: ${imageFiles.length} páginas; rango ${imageFiles[0]?.name || "vacío"} a ${imageFiles.at(-1)?.name || "vacío"}.`);
         await renderBook(imageFiles.map(candidate => ({ name: candidate.path || candidate.name, getBlob: () => candidate.blob() })), name, preview, message, "rtl");
         return true;
       }
     } catch (error) {
       message.textContent = `No se pudo abrir “${name}”: ${error.message || "error de lectura"}`;
+      logEvent(`No se pudo preparar “${name}”: ${error.message || error}`, "ERROR");
       return false;
     }
   }
@@ -337,20 +441,24 @@
     const message = panel.querySelector(".torrent-message");
     const fileList = panel.querySelector(".torrent-files");
     const preview = panel.querySelector(".torrent-preview");
-    status.textContent = "Buscando equipos compatibles que estén compartiendo este torrent…";
+    status.textContent = "Preparando el tomo…";
+    logEvent(`Solicitando torrent para “${label}”. Los trackers WebSocket del catálogo/código anuncian la búsqueda.`);
     try {
       const client = await loadTorrentClient();
       let ready = false;
       const timeout = window.setTimeout(() => {
         if (!ready && panel.isConnected) {
           message.textContent = "No llegó respuesta de ningún rastreador compatible. El torrent puede estar compartiéndose en qBittorrent, pero esta página necesita que ese cliente acepte conexiones WebTorrent/WebRTC.";
-          status.textContent = "No se encontró todavía un equipo compatible con el navegador.";
+          status.textContent = "El tomo no está disponible ahora. Probá de nuevo más tarde.";
+          logEvent("Tiempo de espera agotado: no llegaron metadatos desde ningún par compatible con WebTorrent/WebRTC.", "WARN");
         }
       }, 30000);
       const torrent = client.add(addTorrentTrackers(magnet), currentTorrent => {
         ready = true;
         window.clearTimeout(timeout);
         if (!panel.isConnected) return;
+        logEvent(`Metadatos recibidos: ${currentTorrent.name}; ${currentTorrent.files.length} archivos; infohash ${currentTorrent.infoHash}.`);
+        currentTorrent.files.forEach(file => logEvent(`Torrent: ${file.path || file.name} (${(file.length / 1048576).toFixed(2)} MiB).`));
         message.textContent = `Torrent encontrado: ${currentTorrent.name}. Buscando archivos…`;
         if (!currentTorrent.files.length) {
           message.textContent = "Se conectó, pero el torrent todavía no entregó la lista de archivos.";
@@ -361,7 +469,7 @@
         const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|pdf)$/i.test(file.name));
         const images = currentTorrent.files.filter(file => /\.(jpe?g|png|webp|gif)$/i.test(file.name));
         supported.sort((a, b) => {
-          const rank = file => /\.cbr$/i.test(file.name) ? 0 : /\.cbz$/i.test(file.name) ? 1 : 2;
+          const rank = file => /\.cbz$/i.test(file.name) ? 0 : /\.cbr$/i.test(file.name) ? 1 : 2;
           return rank(a) - rank(b);
         });
         const sources = [...supported, ...(images.length ? [images[0]] : [])];
@@ -371,23 +479,34 @@
         }
         void (async () => {
           for (const source of sources) {
+            logEvent(`Probando origen ${source.name} (${source.name.split(".").pop().toUpperCase()}).`);
             const opened = await showTorrentFile(source, preview, message, currentTorrent.files);
-            if (opened) return;
+            if (opened) {
+              logEvent(`Origen elegido para el visor: ${source.name}.`);
+              return;
+            }
+            logEvent(`No se pudo abrir ${source.name}; probando la siguiente opción.`, "WARN");
           }
+          logEvent("No se pudo abrir ningún archivo compatible del tomo.", "ERROR");
         })();
       });
       torrent.on("wire", () => {
-        if (!ready && panel.isConnected) message.textContent = "Encontré un equipo compartiendo; recibiendo la lista de archivos…";
+        if (!ready && panel.isConnected) {
+          message.textContent = "Encontré un equipo compartiendo; recibiendo la lista de archivos…";
+          logEvent("Conexión con un par; esperando los metadatos del torrent.");
+        }
       });
       torrent.on("error", error => {
         window.clearTimeout(timeout);
         if (panel.isConnected) {
+          logEvent(`Error del torrent: ${error.message || error}`, "ERROR");
           message.textContent = `Falló la lectura del torrent: ${error.message || "error de conexión"}`;
-          status.textContent = "No se pudo leer el torrent.";
+          status.textContent = "No se pudo abrir este tomo. Probá de nuevo más tarde.";
         }
       });
     } catch (error) {
       console.error("No se pudo iniciar la lectura del torrent:", error);
+      logEvent(`No se pudo iniciar la lectura del tomo: ${error.message || error}`, "ERROR");
       message.textContent = "No se pudo iniciar la conexión del torrent. Revisá tu conexión o probá más tarde.";
     }
   }
@@ -471,6 +590,7 @@
       const response = await fetch("data/lecturas.json", { cache: "no-cache" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      logEvent(`Catálogo cargado: ${Array.isArray(data.franquicias) ? data.franquicias.length : 0} franquicias.`);
       const franchises = Array.isArray(data.franquicias) ? data.franquicias : [];
       catalog.replaceChildren(...franchises.map(franchise =>
         createMenu(franchise.titulo || "Franquicia", (Array.isArray(franchise.formatos) ? franchise.formatos : []).map(createFormat))
@@ -497,4 +617,5 @@
   });
 
   loadCatalog();
+  logEvent("Página iniciada; listo para elegir un tomo.");
 })();
