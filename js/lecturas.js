@@ -158,24 +158,24 @@
     sheet.append(leftPage, rightPage);
     const previous = document.createElement("button");
     previous.type = "button";
-    previous.className = "book-nav book-nav-previous";
+    previous.className = "book-control book-control-previous";
     const next = document.createElement("button");
     next.type = "button";
-    next.className = "book-nav book-nav-next";
+    next.className = "book-control book-control-next";
     const controls = document.createElement("div");
     controls.className = "book-controls";
     const counter = document.createElement("span");
     counter.className = "book-counter";
-    controls.append(counter);
-    stage.append(sheet, previous, next);
+    controls.append(previous, counter, next);
+    stage.append(sheet);
     book.append(stage, controls);
     preview.append(book);
 
     let spreadIndex = 0;
     let lastSpreadIndex = 0;
     let isTurning = false;
-    previous.textContent = "‹";
-    next.textContent = "›";
+    previous.textContent = "← Anterior";
+    next.textContent = "Siguiente →";
     previous.setAttribute("aria-label", "Anterior");
     next.setAttribute("aria-label", "Siguiente");
 
@@ -194,43 +194,68 @@
     }
 
     async function goTo(nextIndex, animate = true) {
-      if (isTurning) return;
+      if (isTurning) return false;
+      const targetSpread = Math.max(0, Math.min(nextIndex, spreadCount - 1));
+      if (targetSpread === spreadIndex && leftImage.src) return true;
       lastSpreadIndex = spreadIndex;
-      spreadIndex = Math.max(0, Math.min(nextIndex, spreadCount - 1));
-      const first = spreadIndex * 2;
+      const first = targetSpread * 2;
       const second = first + 1;
       const leftIndex = direction === "rtl" ? second : first;
       const rightIndex = direction === "rtl" ? first : second;
       const visibleIndices = [first, second].filter(pageIndex => pageIndex < pages.length);
-      message.textContent = "Preparando las páginas…";
+      let turnUrl = "";
+      if (animate && leftImage.src && targetSpread !== lastSpreadIndex) {
+        isTurning = true;
+        message.textContent = "Pasando página…";
+        const turningForward = targetSpread > lastSpreadIndex;
+        const sourceImage = turningForward
+          ? (direction === "rtl" ? leftImage : rightImage)
+          : (direction === "rtl" ? rightImage : leftImage);
+        const reversePageIndex = turningForward
+          ? (direction === "rtl" ? rightIndex : leftIndex)
+          : (direction === "rtl" ? leftIndex : rightIndex);
+        const overlay = document.createElement("div");
+        overlay.className = "book-turn-leaf";
+        const front = document.createElement("img");
+        front.className = "book-turn-face book-turn-front";
+        front.src = sourceImage.src;
+        front.alt = "";
+        const back = document.createElement("img");
+        back.className = "book-turn-face book-turn-back";
+        back.alt = "";
+        try {
+          if (reversePageIndex < pages.length) {
+            turnUrl = URL.createObjectURL(await pages[reversePageIndex].getBlob());
+            back.src = turnUrl;
+          }
+        } catch (error) {
+          isTurning = false;
+          message.textContent = "No se pudo cargar esta apertura.";
+          logEvent(`No se pudo preparar el dorso de la página: ${error.message || error}`, "ERROR");
+          return false;
+        }
+        overlay.append(front, back);
+        sheet.append(overlay);
+        overlay.classList.add(turningForward ? "book-turn-forward" : "book-turn-backward");
+        await new Promise(resolve => {
+          let completed = false;
+          const finish = () => {
+            if (completed) return;
+            completed = true;
+            overlay.remove();
+            resolve();
+          };
+          overlay.addEventListener("animationend", finish, { once: true });
+          window.setTimeout(finish, 850);
+        });
+        if (turnUrl) URL.revokeObjectURL(turnUrl);
+      }
+
       const oldPageUrls = currentBookPageUrls;
       currentBookPageUrls = [];
-      let overlay;
-      let overlayDirection = "";
-      let turningForward = false;
-      if (animate && spreadIndex !== lastSpreadIndex) {
-        turningForward = spreadIndex > lastSpreadIndex;
-        const sourceImage = turningForward ? rightImage : leftImage;
-        if (sourceImage.src) {
-          overlay = document.createElement("div");
-          overlay.className = "book-turn-leaf";
-          overlayDirection = turningForward ? "book-turn-forward" : "book-turn-backward";
-          const front = document.createElement("img");
-          front.className = "book-turn-face book-turn-front";
-          front.src = sourceImage.src;
-          front.alt = "";
-          const back = document.createElement("img");
-          back.className = "book-turn-face book-turn-back";
-          back.alt = "";
-          overlay.append(front, back);
-          sheet.append(overlay);
-          isTurning = true;
-        }
-      }
       try {
         await Promise.all([setImage(leftImage, leftIndex), setImage(rightImage, rightIndex)]);
       } catch (error) {
-        overlay?.remove();
         oldPageUrls.forEach(url => URL.revokeObjectURL(url));
         currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
         currentBookPageUrls = [];
@@ -239,10 +264,7 @@
         logEvent(`No se pudo renderizar esta apertura: ${error.message || error}`, "ERROR");
         return false;
       }
-      if (overlay) {
-        const backFaceSource = turningForward ? leftImage : rightImage;
-        if (backFaceSource.src) overlay.querySelector(".book-turn-back").src = backFaceSource.src;
-      }
+      spreadIndex = targetSpread;
       counter.textContent = visibleIndices.length === 1
         ? `${visibleIndices[0] + 1} / ${pages.length}`
         : `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`;
@@ -253,21 +275,8 @@
       panel?.classList.remove("is-loading", "is-error");
       panel?.setAttribute("aria-busy", "false");
       logEvent(`Visor: páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")} de ${pages.length}.`);
-      if (overlay) {
-        let turnFinished = false;
-        const finishTurn = () => {
-          if (turnFinished) return;
-          turnFinished = true;
-          overlay.remove();
-          oldPageUrls.forEach(url => URL.revokeObjectURL(url));
-          isTurning = false;
-        };
-        overlay.addEventListener("animationend", finishTurn, { once: true });
-        overlay.classList.add(overlayDirection);
-        window.setTimeout(finishTurn, 700);
-      } else {
-        oldPageUrls.forEach(url => URL.revokeObjectURL(url));
-      }
+      oldPageUrls.forEach(url => URL.revokeObjectURL(url));
+      isTurning = false;
       return true;
     }
 
@@ -275,11 +284,11 @@
     const nextPage = () => { if (spreadIndex < spreadCount - 1) void goTo(spreadIndex + 1); };
     previous.addEventListener("click", previousPage);
     next.addEventListener("click", nextPage);
-    leftPage.addEventListener("click", previousPage);
-    rightPage.addEventListener("click", nextPage);
+    leftPage.addEventListener("click", direction === "rtl" ? nextPage : previousPage);
+    rightPage.addEventListener("click", direction === "rtl" ? previousPage : nextPage);
     currentBookKeyHandler = event => {
-      if (event.key === "ArrowLeft") previousPage();
-      if (event.key === "ArrowRight") nextPage();
+      if (event.key === "ArrowLeft") direction === "rtl" ? nextPage() : previousPage();
+      if (event.key === "ArrowRight") direction === "rtl" ? previousPage() : nextPage();
     };
     document.addEventListener("keydown", currentBookKeyHandler);
     logEvent(`Visor preparado: ${label}; ${pages.length} páginas en ${spreadCount} aperturas dobles; dirección ${direction === "rtl" ? "manga (derecha a izquierda)" : "izquierda a derecha"}.`);
@@ -291,7 +300,7 @@
     }
   }
 
-  async function showArchive(blob, fileName, preview, message) {
+  async function showArchive(blob, fileName, preview, message, direction = "ltr") {
     const extension = /\.(?:cbz|zip)$/i.test(fileName) ? "zip" : "rar";
     message.textContent = "Abriendo el libro…";
     preview.replaceChildren();
@@ -312,7 +321,7 @@
             return new Blob([bytes], { type: imageMimeType(entry.name) });
           }
         }));
-        await renderBook(pageItems, fileName, preview, message, "rtl");
+        await renderBook(pageItems, fileName, preview, message, direction);
         return true;
       }
       const rarReader = await loadRarReader();
@@ -324,7 +333,7 @@
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       if (!pages.length) throw new Error("El CBR no contiene páginas JPG, PNG, APNG, WEBP, GIF, AVIF o BMP.");
       logEvent(`Archivo comprimido leído: CBR/RAR “${fileName}”; ${pages.length} páginas de imagen. Primera: ${pages[0].name}; última: ${pages[pages.length - 1].name}.`);
-      await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.blob(imageMimeType(entry.name)) })), fileName, preview, message, "rtl");
+      await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.blob(imageMimeType(entry.name)) })), fileName, preview, message, direction);
       return true;
     } catch (error) {
       showArchiveError(error);
@@ -368,7 +377,7 @@
     return torrentClientPromise;
   }
 
-  async function showTorrentFile(file, preview, message, torrentFiles = []) {
+  async function showTorrentFile(file, preview, message, torrentFiles = [], direction = "ltr") {
     if (currentArchive) {
       currentArchive = null;
     }
@@ -386,7 +395,7 @@
       message.textContent = "Preparando la lectura…";
       try {
         logEvent(`Seleccionado desde torrent: ${name} (${extension.toUpperCase()}), ${(file.length / 1048576).toFixed(1)} MiB.`);
-        return await showArchive(await file.blob(), name, preview, message);
+        return await showArchive(await file.blob(), name, preview, message, direction);
       }
       catch (readError) { message.textContent = "No se pudo preparar la lectura."; logEvent(`No se pudo preparar el archivo comprimido: ${readError.message || readError}`, "ERROR"); return false; }
     }
@@ -418,13 +427,13 @@
             return blob;
           }
         }));
-        await renderBook(pages, name, preview, message, "rtl");
+        await renderBook(pages, name, preview, message, direction);
         return true;
       } else {
         const imageFiles = torrentFiles.filter(candidate => imagePagePattern.test(candidate.name))
           .sort((a, b) => (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
         logEvent(`Usando carpeta de imágenes: ${imageFiles.length} páginas; rango ${imageFiles[0]?.name || "vacío"} a ${imageFiles.at(-1)?.name || "vacío"}.`);
-        await renderBook(imageFiles.map(candidate => ({ name: candidate.path || candidate.name, getBlob: () => candidate.blob() })), name, preview, message, "rtl");
+        await renderBook(imageFiles.map(candidate => ({ name: candidate.path || candidate.name, getBlob: () => candidate.blob() })), name, preview, message, direction);
         return true;
       }
     } catch (error) {
@@ -434,7 +443,7 @@
     }
   }
 
-  async function openTorrent(magnet, label, preferredFile = "") {
+  async function openTorrent(magnet, label, preferredFile = "", direction = "ltr") {
     const panel = ensureTorrentPanel(label);
     const message = panel.querySelector(".torrent-message");
     const fileList = panel.querySelector(".torrent-files");
@@ -490,7 +499,7 @@
           for (const source of sources) {
             panel.classList.remove("is-error");
             logEvent(`Probando origen ${source.name} (${source.name.split(".").pop().toUpperCase()}).`);
-            const opened = await showTorrentFile(source, preview, message, currentTorrent.files);
+            const opened = await showTorrentFile(source, preview, message, currentTorrent.files, direction);
             if (opened) {
               logEvent(`Origen elegido para el visor: ${source.name}.`);
               return;
@@ -575,7 +584,8 @@
     button.addEventListener("click", () => {
       const kind = (file.tipo || "pdf").toLowerCase();
       if (kind === "torrent") {
-        openTorrent(file.magnet || "", file.titulo || "Torrent", file.archivoPreferido || "");
+        const direction = file.direccionLectura === "rtl" ? "rtl" : "ltr";
+        openTorrent(file.magnet || "", file.titulo || "Torrent", file.archivoPreferido || "", direction);
         document.querySelectorAll(".tree-leaf[aria-pressed='true']").forEach(item => item.setAttribute("aria-pressed", "false"));
         button.setAttribute("aria-pressed", "true");
         return;
