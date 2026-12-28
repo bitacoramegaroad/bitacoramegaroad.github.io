@@ -5,7 +5,17 @@
       "titulo": "MACROSS",
       "formatos": [
         { "id": "comics", "titulo": "Cómics", "archivos": [] },
-        { "id": "manga", "titulo": "Manga", "archivos": [] },
+        {
+          "id": "manga",
+          "titulo": "Manga",
+          "archivos": [
+            {
+              "titulo": "Macross 7 Trash 1 — PDF, CBR e imágenes JPG",
+              "tipo": "torrent",
+              "magnet": "magnet:?xt=urn:btih:f4635b41ef86e13f67e0e3a99f13017ecee44cec&xt=urn:btmh:122072e88ddfbcf35fe225a2332f312793b1a136351fdf1f842898d7dc190bc2ea83&dn=Macross%20mangas&xl=148111360"
+            }
+          ]
+        },
         { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
         { "id": "otros", "titulo": "Otros", "archivos": [] }
       ]
@@ -45,7 +55,7 @@
               "url": "https://drive.google.com/file/d/1qDDtZcmssCVjgnFEGoslf4HtYvoI6kO-/view?usp=sharing"
             },
             {
-              "titulo": "Love Lucky — CBR (prueba de Drive)",
+              "titulo": "Love Lucky — CBR de prueba",
               "tipo": "cbr",
               "url": "https://drive.google.com/file/d/1Szgyn2pz2vznR0gaHGJsc71BFU4D0xFN/view?usp=sharing"
             }
