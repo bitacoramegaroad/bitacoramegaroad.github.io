@@ -5,6 +5,8 @@
   const status = document.querySelector("#pdf-status");
   const title = document.querySelector("#lecturas-titulo");
   const debugLog = document.querySelector("#debug-log");
+  const debugPanel = document.querySelector("#lecturas-debug");
+  const debugEnabled = new URLSearchParams(window.location.search).get("debug") === "1";
   let torrentClientPromise;
   let activeTorrentClient;
   let rarReaderPromise;
@@ -35,6 +37,9 @@
     debugLog.scrollTop = debugLog.scrollHeight;
   }
 
+  if (debugEnabled) debugPanel?.removeAttribute("hidden");
+  else debugPanel?.remove();
+
   document.querySelector("#clear-debug")?.addEventListener("click", () => {
     if (debugLog) debugLog.textContent = "Registro limpiado. Los nuevos eventos aparecerán acá.\n";
   });
@@ -53,7 +58,8 @@
     title.textContent = label;
     document.querySelector(".torrent-panel")?.remove();
     const panel = document.createElement("div");
-    panel.className = "torrent-panel";
+    panel.className = "torrent-panel is-loading";
+    panel.setAttribute("aria-busy", "true");
     panel.innerHTML = '<p class="torrent-message" role="status" aria-live="polite"></p><div class="torrent-files"></div><div class="torrent-preview"></div>';
     document.querySelector(".pdf-frame-wrap").append(panel);
     return panel;
@@ -121,7 +127,7 @@
     if (!pages.length) throw new Error("El tomo no contiene páginas que se puedan mostrar.");
     preview.replaceChildren();
     const spreadCount = Math.ceil(pages.length / 2);
-    status.textContent = `${label} — ${pages.length} páginas.`;
+    status.textContent = "Libro listo para leer.";
     currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
     currentBookPageUrls = [];
     if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
@@ -160,11 +166,7 @@
     controls.className = "book-controls";
     const counter = document.createElement("span");
     counter.className = "book-counter";
-    const back = document.createElement("button");
-    back.type = "button";
-    const forward = document.createElement("button");
-    forward.type = "button";
-    controls.append(back, counter, forward);
+    controls.append(counter);
     stage.append(sheet, previous, next);
     book.append(stage, controls);
     preview.append(book);
@@ -176,8 +178,6 @@
     next.textContent = "›";
     previous.setAttribute("aria-label", "Anterior");
     next.setAttribute("aria-label", "Siguiente");
-    back.textContent = "← Anterior";
-    forward.textContent = "Siguiente →";
 
     async function setImage(image, pageIndex) {
       if (pageIndex >= pages.length) {
@@ -202,22 +202,27 @@
       const leftIndex = direction === "rtl" ? second : first;
       const rightIndex = direction === "rtl" ? first : second;
       const visibleIndices = [first, second].filter(pageIndex => pageIndex < pages.length);
-      message.textContent = `Preparando páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")}…`;
+      message.textContent = "Preparando las páginas…";
       const oldPageUrls = currentBookPageUrls;
       currentBookPageUrls = [];
       let overlay;
       let overlayDirection = "";
+      let turningForward = false;
       if (animate && spreadIndex !== lastSpreadIndex) {
-        const turningForward = spreadIndex > lastSpreadIndex;
+        turningForward = spreadIndex > lastSpreadIndex;
         const sourceImage = turningForward ? rightImage : leftImage;
         if (sourceImage.src) {
           overlay = document.createElement("div");
           overlay.className = "book-turn-leaf";
           overlayDirection = turningForward ? "book-turn-forward" : "book-turn-backward";
-          const snapshot = document.createElement("img");
-          snapshot.src = sourceImage.src;
-          snapshot.alt = "";
-          overlay.append(snapshot);
+          const front = document.createElement("img");
+          front.className = "book-turn-face book-turn-front";
+          front.src = sourceImage.src;
+          front.alt = "";
+          const back = document.createElement("img");
+          back.className = "book-turn-face book-turn-back";
+          back.alt = "";
+          overlay.append(front, back);
           sheet.append(overlay);
           isTurning = true;
         }
@@ -234,14 +239,19 @@
         logEvent(`No se pudo renderizar esta apertura: ${error.message || error}`, "ERROR");
         return false;
       }
+      if (overlay) {
+        const backFaceSource = turningForward ? leftImage : rightImage;
+        if (backFaceSource.src) overlay.querySelector(".book-turn-back").src = backFaceSource.src;
+      }
       counter.textContent = visibleIndices.length === 1
         ? `${visibleIndices[0] + 1} / ${pages.length}`
         : `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`;
       previous.disabled = spreadIndex === 0;
       next.disabled = spreadIndex === spreadCount - 1;
-      back.disabled = spreadIndex === 0;
-      forward.disabled = spreadIndex === spreadCount - 1;
-      message.textContent = `${label} — ${counter.textContent}`;
+      message.textContent = "Libro listo para leer.";
+      const panel = message.closest(".torrent-panel");
+      panel?.classList.remove("is-loading", "is-error");
+      panel?.setAttribute("aria-busy", "false");
       logEvent(`Visor: páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")} de ${pages.length}.`);
       if (overlay) {
         let turnFinished = false;
@@ -264,11 +274,9 @@
     const previousPage = () => { if (spreadIndex > 0) void goTo(spreadIndex - 1); };
     const nextPage = () => { if (spreadIndex < spreadCount - 1) void goTo(spreadIndex + 1); };
     previous.addEventListener("click", previousPage);
-    back.addEventListener("click", previousPage);
     next.addEventListener("click", nextPage);
-    forward.addEventListener("click", nextPage);
-    leftPage.addEventListener("click", () => direction === "rtl" ? nextPage() : previousPage());
-    rightPage.addEventListener("click", () => direction === "rtl" ? previousPage() : nextPage());
+    leftPage.addEventListener("click", previousPage);
+    rightPage.addEventListener("click", nextPage);
     currentBookKeyHandler = event => {
       if (event.key === "ArrowLeft") previousPage();
       if (event.key === "ArrowRight") nextPage();
@@ -285,7 +293,7 @@
 
   async function showArchive(blob, fileName, preview, message) {
     const extension = /\.(?:cbz|zip)$/i.test(fileName) ? "zip" : "rar";
-    message.textContent = `Abriendo ${fileName}…`;
+    message.textContent = "Abriendo el libro…";
     preview.replaceChildren();
     try {
       if (extension === "zip") {
@@ -328,7 +336,10 @@
     console.error("No se pudo abrir el archivo de lectura:", error);
     logEvent(`Falló la extracción del archivo comprimido: ${error.message || error}`, "ERROR");
     const message = document.querySelector(".torrent-message");
-    if (message) message.textContent = `No se pudo abrir el archivo: ${error.message || "formato no compatible"}`;
+    if (message) {
+      message.textContent = "No se pudo abrir este título en este momento.";
+      message.closest(".torrent-panel")?.classList.add("is-error");
+    }
   }
 
   function addTorrentTrackers(magnet) {
@@ -368,16 +379,16 @@
     const name = file.name || "archivo";
     const extension = name.split(".").pop().toLowerCase();
     if (typeof file.blob !== "function") {
-      message.textContent = "El lector del torrent no ofrece el contenido del archivo en este navegador.";
+      message.textContent = "No se pudo preparar el contenido para leer.";
       return;
     }
     if (["cbr", "cbz", "zip"].includes(extension)) {
-      message.textContent = `Descargando ${name} para extraer sus páginas…`;
+      message.textContent = "Preparando la lectura…";
       try {
         logEvent(`Seleccionado desde torrent: ${name} (${extension.toUpperCase()}), ${(file.length / 1048576).toFixed(1)} MiB.`);
         return await showArchive(await file.blob(), name, preview, message);
       }
-      catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; return false; }
+      catch (readError) { message.textContent = "No se pudo preparar la lectura."; logEvent(`No se pudo preparar el archivo comprimido: ${readError.message || readError}`, "ERROR"); return false; }
     }
     if (!["pdf", "jpg", "jpeg", "png", "apng", "webp", "gif", "avif", "bmp"].includes(extension)) {
       return false;
@@ -385,7 +396,7 @@
     try {
       if (extension === "pdf") {
         logEvent(`Seleccionado desde torrent: ${name} (PDF), ${(file.length / 1048576).toFixed(1)} MiB.`);
-        message.textContent = `Preparando ${name}…`;
+        message.textContent = "Preparando la lectura…";
         const pdfjs = await loadPdfJs();
         const bytes = new Uint8Array(await file.blob().then(blob => blob.arrayBuffer()));
         currentPdfDocument?.destroy?.();
@@ -417,7 +428,7 @@
         return true;
       }
     } catch (error) {
-      message.textContent = `No se pudo abrir “${name}”: ${error.message || "error de lectura"}`;
+      message.textContent = "No se pudo abrir este título en este momento.";
       logEvent(`No se pudo preparar “${name}”: ${error.message || error}`, "ERROR");
       return false;
     }
@@ -429,14 +440,16 @@
     const fileList = panel.querySelector(".torrent-files");
     const preview = panel.querySelector(".torrent-preview");
     status.textContent = "Preparando el tomo…";
+    message.textContent = "Preparando tu lectura… Puede tardar unos momentos.";
     logEvent(`Solicitando torrent para “${label}”. Los trackers WebSocket del catálogo/código anuncian la búsqueda.`);
     try {
       const client = await loadTorrentClient();
       let ready = false;
       const timeout = window.setTimeout(() => {
         if (!ready && panel.isConnected) {
-          message.textContent = "No respondió ningún par compatible. Para que el navegador reciba el torrent, tiene que haber al menos un sembrador WebTorrent/WebRTC activo; compartirlo solo desde qBittorrent no alcanza.";
-          status.textContent = "El tomo no está disponible ahora. Probá de nuevo más tarde.";
+          message.textContent = "Este título no está disponible en este momento. Probá de nuevo más tarde.";
+          status.textContent = "No se pudo abrir la lectura. Probá de nuevo más tarde.";
+          panel.classList.add("is-error");
           logEvent("Tiempo de espera agotado: no llegaron metadatos desde ningún par compatible con WebTorrent/WebRTC.", "WARN");
         }
       }, 30000);
@@ -446,12 +459,13 @@
         if (!panel.isConnected) return;
         logEvent(`Metadatos recibidos: ${currentTorrent.name}; ${currentTorrent.files.length} archivos; infohash ${currentTorrent.infoHash}.`);
         currentTorrent.files.forEach(file => logEvent(`Torrent: ${file.path || file.name} (${(file.length / 1048576).toFixed(2)} MiB).`));
-        message.textContent = `Torrent encontrado: ${currentTorrent.name}. Buscando archivos…`;
+        message.textContent = "Encontré el título. Preparando la lectura…";
         if (!currentTorrent.files.length) {
-          message.textContent = "Se conectó, pero el torrent todavía no entregó la lista de archivos.";
+          message.textContent = "No se pudo abrir este título en este momento.";
+          panel.classList.add("is-error");
           return;
         }
-        status.textContent = "Tomo conectado. Preparando el visor de páginas…";
+        status.textContent = "Preparando la lectura…";
         fileList.hidden = true;
         const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|zip|pdf)$/i.test(file.name));
         const images = currentTorrent.files.filter(file => imagePagePattern.test(file.name));
@@ -468,11 +482,13 @@
           : fallbackSources;
         if (preferred) logEvent(`El catálogo pidió probar primero el archivo ${preferred.path || preferred.name}.`);
         if (!sources.length) {
-          message.textContent = "El tomo no contiene páginas en un formato que pueda mostrar.";
+          message.textContent = "No se pudo abrir este título en este momento.";
+          panel.classList.add("is-error");
           return;
         }
         void (async () => {
           for (const source of sources) {
+            panel.classList.remove("is-error");
             logEvent(`Probando origen ${source.name} (${source.name.split(".").pop().toUpperCase()}).`);
             const opened = await showTorrentFile(source, preview, message, currentTorrent.files);
             if (opened) {
@@ -482,11 +498,14 @@
             logEvent(`No se pudo abrir ${source.name}; probando la siguiente opción.`, "WARN");
           }
           logEvent("No se pudo abrir ningún archivo compatible del tomo.", "ERROR");
+          message.textContent = "No se pudo abrir este título en este momento. Probá de nuevo más tarde.";
+          status.textContent = "No se pudo abrir la lectura.";
+          panel.classList.add("is-error");
         })();
       });
       torrent.on("wire", () => {
         if (!ready && panel.isConnected) {
-          message.textContent = "Encontré un equipo compartiendo; recibiendo la lista de archivos…";
+          message.textContent = "Conectando con el título…";
           logEvent("Conexión con un par; esperando los metadatos del torrent.");
         }
       });
@@ -494,14 +513,16 @@
         window.clearTimeout(timeout);
         if (panel.isConnected) {
           logEvent(`Error del torrent: ${error.message || error}`, "ERROR");
-          message.textContent = `Falló la lectura del torrent: ${error.message || "error de conexión"}`;
+          message.textContent = "No se pudo abrir este título en este momento.";
+          panel.classList.add("is-error");
           status.textContent = "No se pudo abrir este tomo. Probá de nuevo más tarde.";
         }
       });
     } catch (error) {
       console.error("No se pudo iniciar la lectura del torrent:", error);
       logEvent(`No se pudo iniciar la lectura del tomo: ${error.message || error}`, "ERROR");
-      message.textContent = "No se pudo iniciar la conexión del torrent. Revisá tu conexión o probá más tarde.";
+      message.textContent = "No se pudo abrir este título en este momento. Probá de nuevo más tarde.";
+      panel.classList.add("is-error");
     }
   }
 
