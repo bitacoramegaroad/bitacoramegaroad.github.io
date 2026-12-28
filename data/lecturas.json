@@ -12,13 +12,8 @@
             {
               "titulo": "Macross 7 Trash 1",
               "tipo": "torrent",
-              "archivoPreferido": "Macross 7 Trash 1.pdf",
+              "archivoPreferido": "M7T1.cbz",
               "magnet": "magnet:?xt=urn:btih:baa7fbd7a175ba89fb5d4e9d78e7421b8ea1955e&dn=Macross%20mangas"
-            },
-            {
-              "titulo": "Macross 7 Trash 1 — copia de prueba",
-              "tipo": "cbz",
-              "url": "https://drive.google.com/file/d/1hhBVI4mk3jECvTvnS0-6d1IxIFwbDQkn/view?usp=sharing"
             }
           ]
         },
@@ -40,43 +35,10 @@
       "id": "otros",
       "titulo": "OTROS",
       "formatos": [
-        {
-          "id": "comics",
-          "titulo": "Cómics",
-          "archivos": [
-            {
-              "titulo": "James Bond",
-              "tipo": "cbr",
-              "url": "https://drive.google.com/file/d/1tH2p04wZ3EP7mm0VVlJvORYeIpkbhAxA/view?usp=sharing"
-            }
-          ]
-        },
-        {
-          "id": "manga",
-          "titulo": "Manga",
-          "archivos": [
-            {
-              "titulo": "Akira",
-              "tipo": "pdf",
-              "url": "https://drive.google.com/file/d/1qDDtZcmssCVjgnFEGoslf4HtYvoI6kO-/view?usp=sharing"
-            },
-            {
-              "titulo": "Love Lucky",
-              "tipo": "cbr",
-              "url": "https://drive.google.com/file/d/1Szgyn2pz2vznR0gaHGJsc71BFU4D0xFN/view?usp=sharing"
-            }
-          ]
-        },
-        {
-          "id": "artbooks",
-          "titulo": "Artbooks",
-          "archivos": []
-        },
-        {
-          "id": "otros",
-          "titulo": "Otros",
-          "archivos": []
-        }
+        { "id": "comics", "titulo": "Cómics", "archivos": [] },
+        { "id": "manga", "titulo": "Manga", "archivos": [] },
+        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
+        { "id": "otros", "titulo": "Otros", "archivos": [] }
       ]
     }
   ]
