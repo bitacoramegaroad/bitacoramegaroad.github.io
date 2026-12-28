@@ -854,6 +854,9 @@ line-height: 1.6;
   overflow: hidden; background: #000; border: 1px solid rgba(var(--mr-accent-rgb), .35);
 }
 .document-content .note-video-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+.document-content .note-pdf-embed { position: relative; width: 100%; height: 700px; margin: 1.5em auto; }
+.document-content .note-pdf-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+.document-content .note-pdf-cover { position: absolute; top: 0; right: 0; width: 56px; height: 48px; z-index: 2; }
 .document-content .document-lead { color: #eaf3f5; font-size: 17px; }
 .document-content .document-closing { margin-top: 24px; color: var(--mr-accent); font-weight: 600; }
 .document-content blockquote {
@@ -898,6 +901,7 @@ overflow: visible;
 .document-site-layout { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 20px 0 0; }
 .document-site-layout > .sidebar { position: static; max-height: none; overflow: visible; }
 .document-content { font-size: 15px; }
+.document-content .note-pdf-embed { height: min(700px, 80vh); }
 .document-content .document-lead { font-size: 16px; }
 }
 .crew-intro-grid {
