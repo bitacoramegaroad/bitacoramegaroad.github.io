@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1.7fr) minmax(270px, .78fr);
   align-items: start;
   gap: 22px;
-  width: min(1440px, 94%);
+  width: min(1860px, 98%);
   margin: 30px auto;
 }
 .lecturas-layout.is-reader-expanded { grid-template-columns: minmax(0, 1fr); }
@@ -131,16 +131,18 @@
   flex: 1;
   min-height: 0;
   place-items: center;
-  perspective: 1300px;
-  padding: 10px 42px;
+  perspective: 1800px;
+  padding: 10px 18px;
   background: radial-gradient(ellipse at center, rgba(255,255,255,.07), transparent 70%);
 }
 .book-sheet {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 104vh);
+  width: auto;
   height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1.34 / 1;
   min-height: 0;
   overflow: hidden;
   background: #101317;
@@ -185,34 +187,17 @@
 .book-turn-face { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; background: #111; backface-visibility: hidden; }
 .book-turn-front { transform: rotateY(0); }
 .book-turn-back { transform: rotateY(180deg); }
-.book-turn-forward { right: 0; transform-origin: left center; animation: page-flip-forward .48s cubic-bezier(.45,.05,.25,1) forwards; }
-.book-turn-backward { left: 0; transform-origin: right center; animation: page-flip-backward .48s cubic-bezier(.45,.05,.25,1) forwards; }
+.book-turn-forward { right: 0; transform-origin: left center; animation: page-flip-forward .75s cubic-bezier(.645,.045,.355,1) forwards; }
+.book-turn-backward { left: 0; transform-origin: right center; animation: page-flip-backward .75s cubic-bezier(.645,.045,.355,1) forwards; }
 @keyframes page-flip-forward { 0% { transform: rotateY(0); box-shadow: 1px 0 3px rgba(0,0,0,.12); } 45% { box-shadow: -12px 0 20px rgba(0,0,0,.3); } 100% { transform: rotateY(-180deg); box-shadow: -1px 0 3px rgba(0,0,0,.12); } }
 @keyframes page-flip-backward { 0% { transform: rotateY(0); box-shadow: -1px 0 3px rgba(0,0,0,.12); } 45% { box-shadow: 12px 0 20px rgba(0,0,0,.3); } 100% { transform: rotateY(180deg); box-shadow: 1px 0 3px rgba(0,0,0,.12); } }
-.book-nav {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  width: 34px;
-  height: 46px;
-  padding: 0;
-  color: var(--mr-accent);
-  background: rgba(5,9,14,.82);
-  border: 1px solid rgba(var(--mr-accent-rgb),.3);
-  font-size: 1.8rem;
-  line-height: 1;
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-.book-nav-previous { left: 2px; }
-.book-nav-next { right: 2px; }
-.book-nav:disabled { opacity: .25; cursor: default; }
-.book-controls { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 38px; }
-.book-controls button { padding: 6px 10px; color: var(--mr-text); background: rgba(var(--mr-accent-rgb),.08); border: 1px solid rgba(var(--mr-accent-rgb),.32); border-radius: 3px; cursor: pointer; }
-.book-controls button:disabled { opacity: .35; cursor: default; }
+.book-controls { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 44px; }
+.book-control { min-width: 112px; padding: 8px 13px; color: var(--mr-accent); background: rgba(var(--mr-accent-rgb),.08); border: 1px solid rgba(var(--mr-accent-rgb),.38); border-radius: 4px; cursor: pointer; transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.book-control:hover:not(:disabled) { background: rgba(var(--mr-accent-rgb),.16); border-color: var(--mr-accent); transform: translateY(-1px); }
+.book-control:disabled { opacity: .35; cursor: default; }
 .book-counter { min-width: 5.2em; color: var(--mr-muted); text-align: center; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .lecturas-layout.is-reader-expanded .lecturas-visor { grid-column: 1 / -1; }
-.lecturas-layout.is-reader-expanded .pdf-frame-wrap { width: 100%; max-width: none; height: min(74vh, 900px); aspect-ratio: auto; }
+.lecturas-layout.is-reader-expanded .pdf-frame-wrap { width: 100%; max-width: none; height: min(86vh, 960px); min-height: 720px; aspect-ratio: auto; }
 
 .lecturas-debug {
   width: min(1440px, 94%);
@@ -346,16 +331,17 @@
   .lecturas-visor, .lecturas-catalogo { padding: 15px; }
   .visor-expand { padding: 6px 7px; font-size: .64rem; }
   .pdf-frame-wrap { width: 100%; aspect-ratio: 1 / 1.414; }
-  .book-stage { padding-inline: 30px; }
-  .book-sheet { width: 100%; }
+  .book-stage { padding-inline: 10px; }
+  .book-sheet { width: 100%; aspect-ratio: 1 / 1.414; }
   .book-page::before { width: 4px; }
   .book-controls { gap: 6px; }
-  .book-controls button { padding-inline: 7px; font-size: .68rem; }
-  .lecturas-layout.is-reader-expanded .pdf-frame-wrap { height: 68vh; }
+  .book-control { min-width: 0; padding-inline: 8px; font-size: .68rem; }
+  .lecturas-layout.is-reader-expanded .pdf-frame-wrap { height: 78vh; min-height: 520px; }
   .lecturas-aviso { width: 96%; padding: 14px 16px; }
   .lecturas-debug { width: 96%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lecturas-tree .submenu { transition: none; }
   .book-turn-leaf { animation-duration: .01ms; }
+  .book-control { transition: none; }
 }
