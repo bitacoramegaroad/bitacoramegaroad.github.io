@@ -39,9 +39,11 @@
 
 .pdf-frame-wrap {
   position: relative;
-  width: 100%;
-  min-height: 500px;
-  height: min(76vh, 900px);
+  width: min(100%, 53vh);
+  aspect-ratio: 1 / 1.414;
+  height: auto;
+  min-height: 0;
+  margin-inline: auto;
   overflow: hidden;
   background: #050709;
   border: 1px solid rgba(var(--mr-accent-rgb), .32);
@@ -49,6 +51,47 @@
 }
 .pdf-frame-wrap iframe { display: block; width: 100%; height: 100%; border: 0; }
 .pdf-frame-wrap iframe[hidden] { display: none; }
+.torrent-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow: auto;
+  color: var(--mr-text);
+  background: #080b0e;
+}
+.torrent-message { margin: 0; color: var(--mr-accent); font-size: .82rem; }
+.torrent-files { display: grid; gap: 5px; max-height: 30%; overflow: auto; }
+.torrent-file,
+.torrent-gallery button {
+  padding: 7px 9px;
+  color: var(--mr-text);
+  background: rgba(var(--mr-accent-rgb), .07);
+  border: 1px solid rgba(var(--mr-accent-rgb), .28);
+  border-radius: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+.torrent-file:hover,
+.torrent-gallery button:not(:disabled):hover { color: var(--mr-accent); border-color: var(--mr-accent); }
+.torrent-gallery { display: flex; justify-content: space-between; gap: 8px; }
+.torrent-gallery button:disabled { opacity: .4; cursor: default; }
+.torrent-preview { display: grid; flex: 1; min-height: 120px; place-items: center; }
+.torrent-preview iframe,
+.torrent-preview img { width: 100%; height: 100%; min-height: 0; border: 0; object-fit: contain; }
+.pdf-frame-cover {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 52px;
+  height: 48px;
+  background: #1f1f1f;
+}
+#pdf-frame[hidden] + .pdf-frame-cover { display: none; }
 .pdf-empty {
   position: absolute;
   inset: 0;
@@ -129,6 +172,26 @@
 .lecturas-tree .tree-leaf[aria-pressed="true"] { color: var(--mr-accent); border-left-color: var(--mr-accent); }
 .lecturas-tree .estado { padding: 7px 5px; color: var(--mr-muted); font-size: .75rem; line-height: 1.5; }
 
+.lecturas-aviso {
+  width: min(1440px, 94%);
+  margin: 0 auto 22px;
+  padding: 16px 20px;
+  color: var(--mr-text-soft);
+  background: rgba(var(--mr-surface-rgb), .82);
+  border: 1px solid rgba(var(--mr-accent-rgb), .28);
+  border-left: 3px solid var(--mr-accent-warm);
+  border-radius: 5px;
+  line-height: 1.65;
+}
+.lecturas-aviso h2 {
+  margin: 0 0 8px;
+  color: var(--mr-accent-warm);
+  font-family: var(--mr-font-display);
+  font-size: .78rem;
+  letter-spacing: 1px;
+}
+.lecturas-aviso p { margin: 0; font-size: .82rem; }
+
 @media (max-width: 900px) {
   .lecturas-layout { grid-template-columns: minmax(0, 1fr); width: min(760px, 94%); }
   .lecturas-catalogo { grid-row: 2; }
@@ -136,7 +199,8 @@
 @media (max-width: 520px) {
   .lecturas-layout { width: 96%; gap: 14px; margin-top: 18px; }
   .lecturas-visor, .lecturas-catalogo { padding: 15px; }
-  .pdf-frame-wrap { min-height: 420px; height: 72vh; }
+  .pdf-frame-wrap { width: min(100%, 53vh); }
+  .lecturas-aviso { width: 96%; padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lecturas-tree .submenu { transition: none; }
