@@ -11,6 +11,13 @@
   let currentArchive;
   let currentArchiveUrl = "";
   let currentTorrentFileUrl = "";
+  let currentBookKeyHandler;
+  let currentPdfDocument;
+
+  function getUnarchiver() {
+    if (typeof Unarchiver !== "undefined") return Unarchiver;
+    return window.Unarchiver || null;
+  }
 
   function ensureTorrentPanel(label) {
     frame.src = "about:blank";
@@ -28,10 +35,14 @@
   function loadUnarchiver(format) {
     if (!unarchiverPromise) {
       unarchiverPromise = new Promise((resolve, reject) => {
-        if (window.Unarchiver) return resolve(window.Unarchiver);
+        const loadedReader = getUnarchiver();
+        if (loadedReader) return resolve(loadedReader);
         const script = document.createElement("script");
         script.src = "https://xenova.github.io/unarchiver.js/dist/unarchiver.min.js";
-        script.onload = () => window.Unarchiver ? resolve(window.Unarchiver) : reject(new Error("No cargó el lector de archivos comprimidos."));
+        script.onload = () => {
+          const reader = getUnarchiver();
+          reader ? resolve(reader) : reject(new Error("No cargó el lector de archivos comprimidos."));
+        };
         script.onerror = () => reject(new Error("No se pudo descargar el lector de archivos comprimidos."));
         document.head.append(script);
       });
@@ -42,56 +53,127 @@
     });
   }
 
+  async function loadPdfJs() {
+    if (!window.pdfReaderPromise) {
+      window.pdfReaderPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs").then(pdfjs => {
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs";
+        return pdfjs;
+      });
+    }
+    return window.pdfReaderPromise;
+  }
+
+  async function renderBook(pages, label, preview, message, direction = "ltr") {
+    if (!pages.length) throw new Error("El tomo no contiene páginas que se puedan mostrar.");
+    preview.replaceChildren();
+    status.textContent = `${label} — ${pages.length} páginas. Usá los botones o las flechas del teclado.`;
+    if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
+    if (currentTorrentFileUrl) URL.revokeObjectURL(currentTorrentFileUrl);
+    currentArchiveUrl = "";
+    currentTorrentFileUrl = "";
+    if (currentBookKeyHandler) document.removeEventListener("keydown", currentBookKeyHandler);
+
+    const book = document.createElement("section");
+    book.className = `book-reader ${direction === "rtl" ? "book-reader-rtl" : ""}`;
+    book.setAttribute("aria-label", `Visor de ${label}`);
+    const stage = document.createElement("div");
+    stage.className = "book-stage";
+    const sheet = document.createElement("div");
+    sheet.className = "book-sheet";
+    const image = document.createElement("img");
+    image.className = "book-page-image";
+    image.alt = "";
+    image.draggable = false;
+    sheet.append(image);
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.className = "book-nav book-nav-previous";
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "book-nav book-nav-next";
+    const controls = document.createElement("div");
+    controls.className = "book-controls";
+    const counter = document.createElement("span");
+    counter.className = "book-counter";
+    const back = document.createElement("button");
+    back.type = "button";
+    const forward = document.createElement("button");
+    forward.type = "button";
+    controls.append(back, counter, forward);
+    stage.append(sheet, previous, next);
+    book.append(stage, controls);
+    preview.append(book);
+
+    let index = 0;
+    let lastIndex = 0;
+    const stepBack = direction === "rtl" ? "→ Anterior" : "← Anterior";
+    const stepForward = direction === "rtl" ? "Siguiente ←" : "Siguiente →";
+    previous.textContent = "‹";
+    next.textContent = "›";
+    previous.setAttribute("aria-label", "Página anterior");
+    next.setAttribute("aria-label", "Página siguiente");
+    back.textContent = stepBack;
+    forward.textContent = stepForward;
+
+    async function goTo(nextIndex, animate = true) {
+      lastIndex = index;
+      index = Math.max(0, Math.min(nextIndex, pages.length - 1));
+      message.textContent = `Preparando página ${index + 1} de ${pages.length}…`;
+      const pageBlob = await pages[index].getBlob();
+      const url = URL.createObjectURL(pageBlob);
+      if (currentBookPageUrl) URL.revokeObjectURL(currentBookPageUrl);
+      currentBookPageUrl = url;
+      image.classList.remove("book-page-turn-forward", "book-page-turn-backward");
+      if (animate) {
+        void image.offsetWidth;
+        image.classList.add(index > lastIndex ? "book-page-turn-forward" : "book-page-turn-backward");
+      }
+      image.src = url;
+      image.alt = `${label}, página ${index + 1}`;
+      counter.textContent = `${index + 1} / ${pages.length}`;
+      previous.disabled = index === 0;
+      next.disabled = index === pages.length - 1;
+      back.disabled = index === 0;
+      forward.disabled = index === pages.length - 1;
+      message.textContent = pages[index].name || `${label} — página ${index + 1}`;
+    }
+
+    const previousPage = () => { if (index > 0) void goTo(index - 1); };
+    const nextPage = () => { if (index < pages.length - 1) void goTo(index + 1); };
+    previous.addEventListener("click", previousPage);
+    back.addEventListener("click", previousPage);
+    next.addEventListener("click", nextPage);
+    forward.addEventListener("click", nextPage);
+    currentBookKeyHandler = event => {
+      if (event.key === "ArrowLeft") (direction === "rtl" ? nextPage : previousPage)();
+      if (event.key === "ArrowRight") (direction === "rtl" ? previousPage : nextPage)();
+    };
+    document.addEventListener("keydown", currentBookKeyHandler);
+    await goTo(0, false);
+  }
+
+  let currentBookPageUrl = "";
+
   async function showArchive(blob, fileName, preview, message) {
     const extension = fileName.toLowerCase().endsWith(".cbz") ? "zip" : "rar";
     message.textContent = `Abriendo ${fileName}…`;
     preview.replaceChildren();
-    if (currentArchive && window.Unarchiver) {
-      try { window.Unarchiver.close(currentArchive); } catch { /* el archivo ya se cerró */ }
-    }
-    if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
-    currentArchiveUrl = "";
     try {
       const reader = await loadUnarchiver(extension);
+      if (currentArchive) {
+        try { reader.close(currentArchive); } catch { /* ya estaba cerrado */ }
+        currentArchive = null;
+      }
       currentArchive = await reader.open(new File([blob], fileName));
       const pages = currentArchive.entries
         .filter(entry => entry.is_file && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       if (!pages.length) throw new Error("El archivo no contiene páginas JPG, PNG, WEBP o GIF.");
-
-      let pageIndex = 0;
-      const image = document.createElement("img");
-      image.alt = "Página del manga";
-      const controls = document.createElement("div");
-      controls.className = "torrent-gallery";
-      const previous = document.createElement("button");
-      previous.type = "button";
-      previous.textContent = "← Anterior";
-      const counter = document.createElement("span");
-      counter.className = "archive-page-count";
-      const next = document.createElement("button");
-      next.type = "button";
-      next.textContent = "Siguiente →";
-      controls.append(previous, counter, next);
-      preview.replaceChildren(image, controls);
-
-      const renderPage = async index => {
-        pageIndex = Math.max(0, Math.min(index, pages.length - 1));
-        message.textContent = `Leyendo página ${pageIndex + 1} de ${pages.length}…`;
-        const pageFile = await pages[pageIndex].read();
-        if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
-        currentArchiveUrl = URL.createObjectURL(pageFile);
-        image.src = currentArchiveUrl;
-        counter.textContent = `${pageIndex + 1} / ${pages.length}`;
-        previous.disabled = pageIndex === 0;
-        next.disabled = pageIndex === pages.length - 1;
-        message.textContent = pages[pageIndex].name;
-      };
-      previous.addEventListener("click", () => renderPage(pageIndex - 1).catch(showArchiveError));
-      next.addEventListener("click", () => renderPage(pageIndex + 1).catch(showArchiveError));
-      await renderPage(0);
+      await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.read() })), fileName, preview, message, "rtl");
+      return true;
     } catch (error) {
       showArchiveError(error);
+      return false;
     }
   }
 
@@ -191,6 +273,14 @@
   }
 
   async function showTorrentFile(file, preview, message, torrentFiles = []) {
+    if (currentArchive) {
+      try { getUnarchiver()?.close(currentArchive); } catch { /* se libera al cambiar de archivo */ }
+      currentArchive = null;
+    }
+    if (currentPdfDocument) {
+      currentPdfDocument.destroy?.();
+      currentPdfDocument = null;
+    }
     const name = file.name || "archivo";
     const extension = name.split(".").pop().toLowerCase();
     if (typeof file.blob !== "function") {
@@ -199,53 +289,46 @@
     }
     if (extension === "cbr" || extension === "cbz") {
       message.textContent = `Descargando ${name} para extraer sus páginas…`;
-      try { await showArchive(await file.blob(), name, preview, message); }
-      catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; }
-      return;
+      try { return await showArchive(await file.blob(), name, preview, message); }
+      catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; return false; }
     }
     if (!["pdf", "png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
-      message.textContent = /^(cbz|cbr)$/.test(extension)
-        ? `Encontré “${name}”, pero este formato comprimido todavía necesita su lector de páginas.`
-        : `Encontré “${name}”, pero este tipo de archivo no se puede mostrar aquí todavía.`;
-      preview.replaceChildren();
-      return;
+      return false;
     }
-    message.textContent = `Abriendo ${name}…`;
     try {
-      if (currentTorrentFileUrl) URL.revokeObjectURL(currentTorrentFileUrl);
-      const url = URL.createObjectURL(await file.blob());
-      currentTorrentFileUrl = url;
       if (extension === "pdf") {
-        const embedded = document.createElement("iframe");
-        embedded.title = name;
-        embedded.src = url;
-        preview.replaceChildren(embedded);
+        message.textContent = `Preparando ${name}…`;
+        const pdfjs = await loadPdfJs();
+        const bytes = new Uint8Array(await file.blob().then(blob => blob.arrayBuffer()));
+        currentPdfDocument?.destroy?.();
+        currentPdfDocument = await pdfjs.getDocument({ data: bytes }).promise;
+        const pages = Array.from({ length: currentPdfDocument.numPages }, (_, pageIndex) => ({
+          name: `${name} — página ${pageIndex + 1}`,
+          getBlob: async () => {
+            const pdfPage = await currentPdfDocument.getPage(pageIndex + 1);
+            const viewport = pdfPage.getViewport({ scale: 1.45 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            await pdfPage.render({ canvas, canvasContext: canvas.getContext("2d"), viewport }).promise;
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .92));
+            canvas.width = 0;
+            canvas.height = 0;
+            if (!blob) throw new Error("No se pudo convertir una página del PDF.");
+            return blob;
+          }
+        }));
+        await renderBook(pages, name, preview, message, "rtl");
+        return true;
       } else {
-        const image = document.createElement("img");
-        image.alt = name;
-        image.src = url;
-        const imageFiles = torrentFiles
-          .filter(candidate => /\.(jpe?g|png|webp|gif)$/i.test(candidate.name))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-        const currentIndex = imageFiles.indexOf(file);
-        const gallery = document.createElement("div");
-        gallery.className = "torrent-gallery";
-        const previous = document.createElement("button");
-        previous.type = "button";
-        previous.textContent = "← Anterior";
-        previous.disabled = currentIndex <= 0;
-        previous.addEventListener("click", () => { void showTorrentFile(imageFiles[currentIndex - 1], preview, message, torrentFiles); });
-        const next = document.createElement("button");
-        next.type = "button";
-        next.textContent = "Siguiente →";
-        next.disabled = currentIndex < 0 || currentIndex >= imageFiles.length - 1;
-        next.addEventListener("click", () => { void showTorrentFile(imageFiles[currentIndex + 1], preview, message, torrentFiles); });
-        gallery.append(previous, next);
-        preview.replaceChildren(image, gallery);
+        const imageFiles = torrentFiles.filter(candidate => /\.(jpe?g|png|webp|gif)$/i.test(candidate.name))
+          .sort((a, b) => (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
+        await renderBook(imageFiles.map(candidate => ({ name: candidate.path || candidate.name, getBlob: () => candidate.blob() })), name, preview, message, "rtl");
+        return true;
       }
-      message.textContent = name;
     } catch (error) {
       message.textContent = `No se pudo abrir “${name}”: ${error.message || "error de lectura"}`;
+      return false;
     }
   }
 
@@ -273,16 +356,25 @@
           message.textContent = "Se conectó, pero el torrent todavía no entregó la lista de archivos.";
           return;
         }
-        status.textContent = "Torrent conectado. Elegí PDF o una imagen JPG para abrirla.";
-        fileList.replaceChildren(...currentTorrent.files.map(file => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "torrent-file";
-          button.textContent = file.name;
-          button.addEventListener("click", () => showTorrentFile(file, preview, message, currentTorrent.files));
-          return button;
-        }));
-        message.textContent = `${currentTorrent.files.length} archivo(s) encontrados. Elegí uno para abrirlo.`;
+        status.textContent = "Tomo conectado. Preparando el visor de páginas…";
+        fileList.hidden = true;
+        const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|pdf)$/i.test(file.name));
+        const images = currentTorrent.files.filter(file => /\.(jpe?g|png|webp|gif)$/i.test(file.name));
+        supported.sort((a, b) => {
+          const rank = file => /\.cbr$/i.test(file.name) ? 0 : /\.cbz$/i.test(file.name) ? 1 : 2;
+          return rank(a) - rank(b);
+        });
+        const sources = [...supported, ...(images.length ? [images[0]] : [])];
+        if (!sources.length) {
+          message.textContent = "El tomo no contiene páginas en un formato que pueda mostrar.";
+          return;
+        }
+        void (async () => {
+          for (const source of sources) {
+            const opened = await showTorrentFile(source, preview, message, currentTorrent.files);
+            if (opened) return;
+          }
+        })();
       });
       torrent.on("wire", () => {
         if (!ready && panel.isConnected) message.textContent = "Encontré un equipo compartiendo; recibiendo la lista de archivos…";
