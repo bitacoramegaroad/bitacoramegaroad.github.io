@@ -4,7 +4,6 @@
       "id": "macross",
       "titulo": "MACROSS",
       "formatos": [
-        { "id": "comics", "titulo": "Cómics", "archivos": [] },
         {
           "id": "manga",
           "titulo": "Manga",
@@ -18,6 +17,7 @@
           ]
         },
         { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
+        { "id": "novelas", "titulo": "Novelas", "archivos": [] },
         { "id": "otros", "titulo": "Otros", "archivos": [] }
       ]
     },
@@ -26,14 +26,14 @@
       "titulo": "ROBOTECH",
       "formatos": [
         { "id": "comics", "titulo": "Cómics", "archivos": [] },
-        { "id": "manga", "titulo": "Manga", "archivos": [] },
         { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
+        { "id": "novelas", "titulo": "Novelas", "archivos": [] },
         { "id": "otros", "titulo": "Otros", "archivos": [] }
       ]
     },
     {
-      "id": "otros",
-      "titulo": "OTROS",
+      "id": "varios",
+      "titulo": "VARIOS",
       "formatos": [
         { "id": "comics", "titulo": "Cómics", "archivos": [] },
         { "id": "manga", "titulo": "Manga", "archivos": [] },
