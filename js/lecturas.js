@@ -10,6 +10,7 @@
   let unarchiverPromise;
   let currentArchive;
   let currentArchiveUrl = "";
+  let currentTorrentFileUrl = "";
 
   function ensureTorrentPanel(label) {
     frame.src = "about:blank";
@@ -189,25 +190,17 @@
     return torrentClientPromise;
   }
 
-  function showTorrentFile(file, preview, message, torrentFiles = []) {
+  async function showTorrentFile(file, preview, message, torrentFiles = []) {
     const name = file.name || "archivo";
     const extension = name.split(".").pop().toLowerCase();
+    if (typeof file.blob !== "function") {
+      message.textContent = "El lector del torrent no ofrece el contenido del archivo en este navegador.";
+      return;
+    }
     if (extension === "cbr" || extension === "cbz") {
       message.textContent = `Descargando ${name} para extraer sus páginas…`;
-      file.getBlobURL(async (error, url) => {
-        if (error || !url) {
-          message.textContent = `No se pudo descargar “${name}” desde el torrent.`;
-          return;
-        }
-        try {
-          const response = await fetch(url);
-          const blob = await response.blob();
-          URL.revokeObjectURL(url);
-          await showArchive(blob, name, preview, message);
-        } catch (readError) {
-          message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`;
-        }
-      });
+      try { await showArchive(await file.blob(), name, preview, message); }
+      catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; }
       return;
     }
     if (!["pdf", "png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
@@ -218,11 +211,10 @@
       return;
     }
     message.textContent = `Abriendo ${name}…`;
-    file.getBlobURL((error, url) => {
-      if (error || !url) {
-        message.textContent = `No se pudo abrir “${name}”.`;
-        return;
-      }
+    try {
+      if (currentTorrentFileUrl) URL.revokeObjectURL(currentTorrentFileUrl);
+      const url = URL.createObjectURL(await file.blob());
+      currentTorrentFileUrl = url;
       if (extension === "pdf") {
         const embedded = document.createElement("iframe");
         embedded.title = name;
@@ -242,17 +234,19 @@
         previous.type = "button";
         previous.textContent = "← Anterior";
         previous.disabled = currentIndex <= 0;
-        previous.addEventListener("click", () => showTorrentFile(imageFiles[currentIndex - 1], preview, message, torrentFiles));
+        previous.addEventListener("click", () => { void showTorrentFile(imageFiles[currentIndex - 1], preview, message, torrentFiles); });
         const next = document.createElement("button");
         next.type = "button";
         next.textContent = "Siguiente →";
         next.disabled = currentIndex < 0 || currentIndex >= imageFiles.length - 1;
-        next.addEventListener("click", () => showTorrentFile(imageFiles[currentIndex + 1], preview, message, torrentFiles));
+        next.addEventListener("click", () => { void showTorrentFile(imageFiles[currentIndex + 1], preview, message, torrentFiles); });
         gallery.append(previous, next);
         preview.replaceChildren(image, gallery);
       }
       message.textContent = name;
-    });
+    } catch (error) {
+      message.textContent = `No se pudo abrir “${name}”: ${error.message || "error de lectura"}`;
+    }
   }
 
   async function openTorrent(magnet, label) {
