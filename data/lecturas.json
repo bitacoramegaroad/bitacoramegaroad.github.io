@@ -10,9 +10,14 @@
           "titulo": "Manga",
           "archivos": [
             {
-              "titulo": "Macross 7 Trash 1 — PDF, CBR e imágenes JPG",
+              "titulo": "Macross 7 Trash 1",
               "tipo": "torrent",
-              "magnet": "magnet:?xt=urn:btih:f4635b41ef86e13f67e0e3a99f13017ecee44cec&xt=urn:btmh:122072e88ddfbcf35fe225a2332f312793b1a136351fdf1f842898d7dc190bc2ea83&dn=Macross%20mangas&xl=148111360"
+              "magnet": "magnet:?xt=urn:btih:baa7fbd7a175ba89fb5d4e9d78e7421b8ea1955e&dn=Macross%20mangas"
+            },
+            {
+              "titulo": "Macross 7 Trash 1 — copia de prueba",
+              "tipo": "cbz",
+              "url": "https://drive.google.com/file/d/1hhBVI4mk3jECvTvnS0-6d1IxIFwbDQkn/view?usp=sharing"
             }
           ]
         },
@@ -39,7 +44,7 @@
           "titulo": "Cómics",
           "archivos": [
             {
-              "titulo": "James Bond — CBR de prueba",
+              "titulo": "James Bond",
               "tipo": "cbr",
               "url": "https://drive.google.com/file/d/1tH2p04wZ3EP7mm0VVlJvORYeIpkbhAxA/view?usp=sharing"
             }
@@ -50,12 +55,12 @@
           "titulo": "Manga",
           "archivos": [
             {
-              "titulo": "Akira — PDF de prueba",
+              "titulo": "Akira",
               "tipo": "pdf",
               "url": "https://drive.google.com/file/d/1qDDtZcmssCVjgnFEGoslf4HtYvoI6kO-/view?usp=sharing"
             },
             {
-              "titulo": "Love Lucky — CBR de prueba",
+              "titulo": "Love Lucky",
               "tipo": "cbr",
               "url": "https://drive.google.com/file/d/1Szgyn2pz2vznR0gaHGJsc71BFU4D0xFN/view?usp=sharing"
             }
