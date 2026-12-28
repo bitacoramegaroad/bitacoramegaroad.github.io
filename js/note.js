@@ -8,12 +8,59 @@
   function sanitize(html, baseUrl) {
     const documentFragment = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
     const wrapper = documentFragment.body.firstElementChild;
-    wrapper.querySelectorAll("script, style, iframe, object, embed, form, button, noscript").forEach(node => node.remove());
+    wrapper.querySelectorAll("iframe").forEach(frame => {
+      try {
+        const url = new URL(frame.getAttribute("src") || "", baseUrl);
+        const drivePreview = url.protocol === "https:" && url.hostname.toLowerCase() === "drive.google.com" &&
+          /^\/file\/d\/[A-Za-z0-9_-]+\/preview\/?$/.test(url.pathname);
+        if (!drivePreview) {
+          frame.remove();
+          return;
+        }
+        [...frame.attributes].forEach(attribute => {
+          if (!["src", "title", "loading", "referrerpolicy", "allowfullscreen", "style"].includes(attribute.name.toLowerCase())) {
+            frame.removeAttribute(attribute.name);
+          }
+        });
+        frame.setAttribute("src", url.href);
+      } catch {
+        frame.remove();
+      }
+    });
+    wrapper.querySelectorAll("script, style, object, embed, form, button, noscript").forEach(node => node.remove());
     wrapper.querySelectorAll("*").forEach(node => {
       [...node.attributes].forEach(attribute => {
         const name = attribute.name.toLowerCase();
-        if (name.startsWith("on") || name === "style" || name === "srcset") {
+        if (name.startsWith("on") || name === "srcset") {
           node.removeAttribute(attribute.name);
+          return;
+        }
+        if (name === "style") {
+          const allowedValues = {
+            width: new Set(["100%", "56px"]),
+            height: new Set(["700px", "100%", "48px"]),
+            border: new Set(["0"]),
+            display: new Set(["block"]),
+            position: new Set(["relative", "absolute"]),
+            top: new Set(["0"]),
+            right: new Set(["0"]),
+            "z-index": new Set(["2"]),
+            background: new Set(["transparent"]),
+            "font-size": new Set([".85em"]),
+            "font-style": new Set(["italic"]),
+            "text-align": new Set(["center"]),
+            margin: new Set(["0 auto", "1.5em auto"]),
+            "margin-top": new Set([".4em"])
+          };
+          const safeStyle = attribute.value.split(";").map(rule => {
+            const separator = rule.indexOf(":");
+            if (separator < 0) return "";
+            const property = rule.slice(0, separator).trim().toLowerCase();
+            const value = rule.slice(separator + 1).trim().toLowerCase();
+            return allowedValues[property]?.has(value) ? `${property}:${value}` : "";
+          }).filter(Boolean).join(";");
+          if (safeStyle) node.setAttribute("style", safeStyle);
+          else node.removeAttribute("style");
           return;
         }
         if ((name === "href" || name === "src") && attribute.value) {
