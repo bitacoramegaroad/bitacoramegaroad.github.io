@@ -7,6 +7,121 @@
   const title = document.querySelector("#lecturas-titulo");
   let torrentClientPromise;
   let activeTorrentClient;
+  let unarchiverPromise;
+  let currentArchive;
+  let currentArchiveUrl = "";
+
+  function ensureTorrentPanel(label) {
+    frame.src = "about:blank";
+    frame.hidden = true;
+    empty.hidden = true;
+    title.textContent = label;
+    document.querySelector(".torrent-panel")?.remove();
+    const panel = document.createElement("div");
+    panel.className = "torrent-panel";
+    panel.innerHTML = '<p class="torrent-message" role="status" aria-live="polite"></p><div class="torrent-files"></div><div class="torrent-preview"></div>';
+    document.querySelector(".pdf-frame-wrap").append(panel);
+    return panel;
+  }
+
+  function loadUnarchiver(format) {
+    if (!unarchiverPromise) {
+      unarchiverPromise = new Promise((resolve, reject) => {
+        if (window.Unarchiver) return resolve(window.Unarchiver);
+        const script = document.createElement("script");
+        script.src = "https://xenova.github.io/unarchiver.js/dist/unarchiver.min.js";
+        script.onload = () => window.Unarchiver ? resolve(window.Unarchiver) : reject(new Error("No cargó el lector de archivos comprimidos."));
+        script.onerror = () => reject(new Error("No se pudo descargar el lector de archivos comprimidos."));
+        document.head.append(script);
+      });
+    }
+    return unarchiverPromise.then(async reader => {
+      await reader.load([format]);
+      return reader;
+    });
+  }
+
+  async function showArchive(blob, fileName, preview, message) {
+    const extension = fileName.toLowerCase().endsWith(".cbz") ? "zip" : "rar";
+    message.textContent = `Abriendo ${fileName}…`;
+    preview.replaceChildren();
+    if (currentArchive && window.Unarchiver) {
+      try { window.Unarchiver.close(currentArchive); } catch { /* el archivo ya se cerró */ }
+    }
+    if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
+    currentArchiveUrl = "";
+    try {
+      const reader = await loadUnarchiver(extension);
+      currentArchive = await reader.open(new File([blob], fileName));
+      const pages = currentArchive.entries
+        .filter(entry => entry.is_file && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (!pages.length) throw new Error("El archivo no contiene páginas JPG, PNG, WEBP o GIF.");
+
+      let pageIndex = 0;
+      const image = document.createElement("img");
+      image.alt = "Página del manga";
+      const controls = document.createElement("div");
+      controls.className = "torrent-gallery";
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.textContent = "← Anterior";
+      const counter = document.createElement("span");
+      counter.className = "archive-page-count";
+      const next = document.createElement("button");
+      next.type = "button";
+      next.textContent = "Siguiente →";
+      controls.append(previous, counter, next);
+      preview.replaceChildren(image, controls);
+
+      const renderPage = async index => {
+        pageIndex = Math.max(0, Math.min(index, pages.length - 1));
+        message.textContent = `Leyendo página ${pageIndex + 1} de ${pages.length}…`;
+        const pageFile = await pages[pageIndex].read();
+        if (currentArchiveUrl) URL.revokeObjectURL(currentArchiveUrl);
+        currentArchiveUrl = URL.createObjectURL(pageFile);
+        image.src = currentArchiveUrl;
+        counter.textContent = `${pageIndex + 1} / ${pages.length}`;
+        previous.disabled = pageIndex === 0;
+        next.disabled = pageIndex === pages.length - 1;
+        message.textContent = pages[pageIndex].name;
+      };
+      previous.addEventListener("click", () => renderPage(pageIndex - 1).catch(showArchiveError));
+      next.addEventListener("click", () => renderPage(pageIndex + 1).catch(showArchiveError));
+      await renderPage(0);
+    } catch (error) {
+      showArchiveError(error);
+    }
+  }
+
+  function showArchiveError(error) {
+    console.error("No se pudo abrir el archivo de lectura:", error);
+    const message = document.querySelector(".torrent-message");
+    if (message) message.textContent = `No se pudo abrir el archivo: ${error.message || "formato no compatible"}`;
+  }
+
+  async function openDriveArchive(value, label) {
+    const panel = ensureTorrentPanel(label);
+    const message = panel.querySelector(".torrent-message");
+    const preview = panel.querySelector(".torrent-preview");
+    const id = driveFileId(value);
+    if (!id) {
+      message.textContent = "El enlace del archivo no es válido.";
+      return;
+    }
+    status.textContent = "Descargando el archivo para extraer sus páginas…";
+    message.textContent = "Descargando archivo…";
+    try {
+      const response = await fetch(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`);
+      if (!response.ok) throw new Error("Google Drive no permitió descargar el archivo.");
+      await showArchive(await response.blob(), label, preview, message);
+      status.textContent = "Archivo abierto.";
+    } catch (error) {
+      message.textContent = "Google Drive no permite que esta página lea el archivo directamente. Para abrir este CBR/CBZ, usá su copia del torrent o alojalo en un servidor que permita lectura desde la web.";
+      status.textContent = "El servidor externo bloqueó la lectura del archivo.";
+      console.warn("No se pudo leer el archivo externo desde el navegador:", error);
+    }
+  }
 
   function drivePreviewUrl(value) {
     let url;
@@ -19,7 +134,19 @@
     return `https://drive.google.com/file/d/${fileId}/preview`;
   }
 
+  function driveFileId(value) {
+    let url;
+    try { url = new URL(value.trim()); } catch { return ""; }
+    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "drive.google.com") return "";
+    const fileId = url.searchParams.get("id") || url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)\/(?:view|preview)\/?$/)?.[1] || "";
+    return /^[A-Za-z0-9_-]+$/.test(fileId) ? fileId : "";
+  }
+
   function openDriveFile(value, label = "Documento PDF", kind = "pdf") {
+    if (kind === "cbr" || kind === "cbz") {
+      openDriveArchive(value, label);
+      return true;
+    }
     document.querySelector(".torrent-panel")?.remove();
     const previewUrl = drivePreviewUrl(value);
     if (!previewUrl) {
@@ -43,9 +170,8 @@
 
   function addTorrentTrackers(magnet) {
     const trackers = [
-      "wss://tracker.btorrent.xyz",
-      "wss://tracker.fastcast.nz",
-      "wss://tracker.openwebtorrent.com"
+      "wss://tracker.openwebtorrent.com",
+      "wss://tracker.webtorrent.dev"
     ];
     return trackers.reduce((result, tracker) => `${result}&tr=${encodeURIComponent(tracker)}`, magnet);
   }
@@ -66,6 +192,24 @@
   function showTorrentFile(file, preview, message, torrentFiles = []) {
     const name = file.name || "archivo";
     const extension = name.split(".").pop().toLowerCase();
+    if (extension === "cbr" || extension === "cbz") {
+      message.textContent = `Descargando ${name} para extraer sus páginas…`;
+      file.getBlobURL(async (error, url) => {
+        if (error || !url) {
+          message.textContent = `No se pudo descargar “${name}” desde el torrent.`;
+          return;
+        }
+        try {
+          const response = await fetch(url);
+          const blob = await response.blob();
+          URL.revokeObjectURL(url);
+          await showArchive(blob, name, preview, message);
+        } catch (readError) {
+          message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`;
+        }
+      });
+      return;
+    }
     if (!["pdf", "png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
       message.textContent = /^(cbz|cbr)$/.test(extension)
         ? `Encontré “${name}”, pero este formato comprimido todavía necesita su lector de páginas.`
@@ -112,36 +256,49 @@
   }
 
   async function openTorrent(magnet, label) {
-    frame.src = "about:blank";
-    frame.hidden = true;
-    empty.hidden = true;
-    title.textContent = label;
-    document.querySelector(".torrent-panel")?.remove();
-    const panel = document.createElement("div");
-    panel.className = "torrent-panel";
-    panel.innerHTML = '<p class="torrent-message" role="status" aria-live="polite">Conectando con el torrent…</p><div class="torrent-files"></div><div class="torrent-preview"></div>';
-    document.querySelector(".pdf-frame-wrap").append(panel);
+    const panel = ensureTorrentPanel(label);
     const message = panel.querySelector(".torrent-message");
     const fileList = panel.querySelector(".torrent-files");
     const preview = panel.querySelector(".torrent-preview");
+    status.textContent = "Buscando equipos compatibles que estén compartiendo este torrent…";
     try {
       const client = await loadTorrentClient();
-      client.add(addTorrentTrackers(magnet), torrent => {
+      let ready = false;
+      const timeout = window.setTimeout(() => {
+        if (!ready && panel.isConnected) {
+          message.textContent = "No llegó respuesta de ningún rastreador compatible. El torrent puede estar compartiéndose en qBittorrent, pero esta página necesita que ese cliente acepte conexiones WebTorrent/WebRTC.";
+          status.textContent = "No se encontró todavía un equipo compatible con el navegador.";
+        }
+      }, 30000);
+      const torrent = client.add(addTorrentTrackers(magnet), currentTorrent => {
+        ready = true;
+        window.clearTimeout(timeout);
         if (!panel.isConnected) return;
-        message.textContent = `Torrent encontrado: ${torrent.name}. Buscando archivos…`;
-        if (!torrent.files.length) {
+        message.textContent = `Torrent encontrado: ${currentTorrent.name}. Buscando archivos…`;
+        if (!currentTorrent.files.length) {
           message.textContent = "Se conectó, pero el torrent todavía no entregó la lista de archivos.";
           return;
         }
-        fileList.replaceChildren(...torrent.files.map(file => {
+        status.textContent = "Torrent conectado. Elegí PDF o una imagen JPG para abrirla.";
+        fileList.replaceChildren(...currentTorrent.files.map(file => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "torrent-file";
           button.textContent = file.name;
-          button.addEventListener("click", () => showTorrentFile(file, preview, message, torrent.files));
+          button.addEventListener("click", () => showTorrentFile(file, preview, message, currentTorrent.files));
           return button;
         }));
-        message.textContent = `${torrent.files.length} archivo(s) encontrados. Elegí uno para abrirlo.`;
+        message.textContent = `${currentTorrent.files.length} archivo(s) encontrados. Elegí uno para abrirlo.`;
+      });
+      torrent.on("wire", () => {
+        if (!ready && panel.isConnected) message.textContent = "Encontré un equipo compartiendo; recibiendo la lista de archivos…";
+      });
+      torrent.on("error", error => {
+        window.clearTimeout(timeout);
+        if (panel.isConnected) {
+          message.textContent = `Falló la lectura del torrent: ${error.message || "error de conexión"}`;
+          status.textContent = "No se pudo leer el torrent.";
+        }
       });
     } catch (error) {
       console.error("No se pudo iniciar la lectura del torrent:", error);
