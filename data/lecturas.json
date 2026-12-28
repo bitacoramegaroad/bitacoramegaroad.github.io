@@ -1,0 +1,67 @@
+{
+  "franquicias": [
+    {
+      "id": "macross",
+      "titulo": "MACROSS",
+      "formatos": [
+        { "id": "comics", "titulo": "Cómics", "archivos": [] },
+        { "id": "manga", "titulo": "Manga", "archivos": [] },
+        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
+        { "id": "otros", "titulo": "Otros", "archivos": [] }
+      ]
+    },
+    {
+      "id": "robotech",
+      "titulo": "ROBOTECH",
+      "formatos": [
+        { "id": "comics", "titulo": "Cómics", "archivos": [] },
+        { "id": "manga", "titulo": "Manga", "archivos": [] },
+        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
+        { "id": "otros", "titulo": "Otros", "archivos": [] }
+      ]
+    },
+    {
+      "id": "otros",
+      "titulo": "OTROS",
+      "formatos": [
+        {
+          "id": "comics",
+          "titulo": "Cómics",
+          "archivos": [
+            {
+              "titulo": "James Bond — CBR de prueba",
+              "tipo": "cbr",
+              "url": "https://drive.google.com/file/d/1tH2p04wZ3EP7mm0VVlJvORYeIpkbhAxA/view?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "manga",
+          "titulo": "Manga",
+          "archivos": [
+            {
+              "titulo": "Akira — PDF de prueba",
+              "tipo": "pdf",
+              "url": "https://drive.google.com/file/d/1qDDtZcmssCVjgnFEGoslf4HtYvoI6kO-/view?usp=sharing"
+            },
+            {
+              "titulo": "Love Lucky — CBR (prueba de Drive)",
+              "tipo": "cbr",
+              "url": "https://drive.google.com/file/d/1Szgyn2pz2vznR0gaHGJsc71BFU4D0xFN/view?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "artbooks",
+          "titulo": "Artbooks",
+          "archivos": []
+        },
+        {
+          "id": "otros",
+          "titulo": "Otros",
+          "archivos": []
+        }
+      ]
+    }
+  ]
+}
