@@ -1,14 +1,13 @@
 (() => {
   const catalog = document.querySelector("#lecturas-tree");
   const catalogStatus = document.querySelector("#catalogo-status");
-  const frame = document.querySelector("#pdf-frame");
   const empty = document.querySelector("#pdf-empty");
   const status = document.querySelector("#pdf-status");
   const title = document.querySelector("#lecturas-titulo");
   const debugLog = document.querySelector("#debug-log");
   let torrentClientPromise;
   let activeTorrentClient;
-  let unarchiverPromise;
+  let rarReaderPromise;
   let jsZipPromise;
   let currentArchive;
   let currentArchiveUrl = "";
@@ -16,6 +15,15 @@
   let currentBookKeyHandler;
   let currentPdfDocument;
   let currentBookPageUrls = [];
+  const imagePagePattern = /\.(jpe?g|png|apng|webp|gif|avif|bmp)$/i;
+
+  function imageMimeType(fileName) {
+    const extension = fileName.split(".").pop().toLowerCase();
+    if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
+    if (extension === "apng") return "image/apng";
+    if (extension === "svg") return "image/svg+xml";
+    return `image/${extension}`;
+  }
 
   function logEvent(message, level = "INFO") {
     const stamp = new Date().toLocaleTimeString();
@@ -40,14 +48,7 @@
     logEvent(`Visor ${expanded ? "agrandado dentro de la página" : "vuelto al tamaño normal"}.`);
   });
 
-  function getUnarchiver() {
-    if (typeof Unarchiver !== "undefined") return Unarchiver;
-    return window.Unarchiver || null;
-  }
-
   function ensureTorrentPanel(label) {
-    frame.src = "about:blank";
-    frame.hidden = true;
     empty.hidden = true;
     title.textContent = label;
     document.querySelector(".torrent-panel")?.remove();
@@ -58,31 +59,24 @@
     return panel;
   }
 
-  function loadUnarchiver(format) {
-    if (!unarchiverPromise) {
-      logEvent("Cargando el extractor de archivos ZIP/RAR para este navegador.");
-      unarchiverPromise = new Promise((resolve, reject) => {
-        const loadedReader = getUnarchiver();
-        if (loadedReader) return resolve(loadedReader);
-        const script = document.createElement("script");
-        script.src = "https://xenova.github.io/unarchiver.js/dist/unarchiver.min.js";
-        script.onload = () => {
-          const reader = getUnarchiver();
-          reader ? resolve(reader) : reject(new Error("No cargó el lector de archivos comprimidos."));
-        };
-        script.onerror = () => reject(new Error("No se pudo descargar el lector de archivos comprimidos."));
-        document.head.append(script);
+  async function loadRarReader() {
+    if (!rarReaderPromise) {
+      logEvent("Cargando el decodificador RAR para archivos CBR recibidos por torrent.");
+      rarReaderPromise = import("https://unpkg.com/unrarit@0.0.5/dist/unrarit.module.js").then(module => {
+        if (typeof module.unrar !== "function") throw new Error("El decodificador RAR no expuso la función de lectura.");
+        logEvent("Decodificador RAR listo.");
+        return module;
+      }).catch(error => {
+        logEvent(`No se pudo cargar el decodificador RAR: ${error.message || error}`, "ERROR");
+        throw error;
       });
     }
-    return unarchiverPromise.then(async reader => {
-      await reader.load([format]);
-      return reader;
-    });
+    return rarReaderPromise;
   }
 
   function loadJsZip() {
     if (!jsZipPromise) {
-      logEvent("Buscando JSZip local para leer el CBZ; el lector RAR queda independiente.");
+      logEvent("Buscando JSZip local para leer ZIP/CBZ; el lector RAR queda independiente.");
       const JSZip = window.JSZip;
       if (!JSZip?.loadAsync) {
         const error = new Error("No se encontró js/vendor/jszip-3.10.1.min.js.");
@@ -98,6 +92,19 @@
   async function loadPdfJs() {
     if (!window.pdfReaderPromise) {
       logEvent("Cargando PDF.js para convertir páginas del PDF al visor de libro.");
+      if (typeof Map.prototype.getOrInsertComputed !== "function") {
+        Object.defineProperty(Map.prototype, "getOrInsertComputed", {
+          configurable: true,
+          writable: true,
+          value: function (key, callback) {
+            if (this.has(key)) return this.get(key);
+            const value = callback(key);
+            this.set(key, value);
+            return value;
+          }
+        });
+        logEvent("Compatibilidad agregada para navegadores sin Map.getOrInsertComputed.");
+      }
       window.pdfReaderPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs").then(pdfjs => {
         pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs";
         logEvent("PDF.js quedó listo.");
@@ -220,10 +227,12 @@
       } catch (error) {
         overlay?.remove();
         oldPageUrls.forEach(url => URL.revokeObjectURL(url));
+        currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
+        currentBookPageUrls = [];
         isTurning = false;
         message.textContent = "No se pudo cargar esta apertura.";
         logEvent(`No se pudo renderizar esta apertura: ${error.message || error}`, "ERROR");
-        return;
+        return false;
       }
       counter.textContent = visibleIndices.length === 1
         ? `${visibleIndices[0] + 1} / ${pages.length}`
@@ -249,6 +258,7 @@
       } else {
         oldPageUrls.forEach(url => URL.revokeObjectURL(url));
       }
+      return true;
     }
 
     const previousPage = () => { if (spreadIndex > 0) void goTo(spreadIndex - 1); };
@@ -265,11 +275,16 @@
     };
     document.addEventListener("keydown", currentBookKeyHandler);
     logEvent(`Visor preparado: ${label}; ${pages.length} páginas en ${spreadCount} aperturas dobles; dirección ${direction === "rtl" ? "manga (derecha a izquierda)" : "izquierda a derecha"}.`);
-    await goTo(0, false);
+    const firstSpreadLoaded = await goTo(0, false);
+    if (!firstSpreadLoaded) {
+      if (currentBookKeyHandler) document.removeEventListener("keydown", currentBookKeyHandler);
+      currentBookKeyHandler = null;
+      throw new Error("No se pudo renderizar la primera apertura del archivo.");
+    }
   }
 
   async function showArchive(blob, fileName, preview, message) {
-    const extension = fileName.toLowerCase().endsWith(".cbz") ? "zip" : "rar";
+    const extension = /\.(?:cbz|zip)$/i.test(fileName) ? "zip" : "rar";
     message.textContent = `Abriendo ${fileName}…`;
     preview.replaceChildren();
     try {
@@ -278,35 +293,30 @@
         const JSZip = await loadJsZip();
         const archive = await JSZip.loadAsync(blob);
         const pages = Object.values(archive.files)
-          .filter(entry => !entry.dir && !/(^|\/)(?:__MACOSX|\.DS_Store)(?:\/|$)/i.test(entry.name) && !/(^|\/)\._/i.test(entry.name) && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
+          .filter(entry => !entry.dir && !/(^|\/)(?:__MACOSX|\.DS_Store)(?:\/|$)/i.test(entry.name) && !/(^|\/)\._/i.test(entry.name) && imagePagePattern.test(entry.name))
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-        if (!pages.length) throw new Error("El CBZ no contiene páginas JPG, PNG, WEBP o GIF.");
+        if (!pages.length) throw new Error("El ZIP/CBZ no contiene páginas JPG, PNG, APNG, WEBP, GIF, AVIF o BMP.");
         logEvent(`CBZ leído con JSZip: ${pages.length} páginas. Primera: ${pages[0].name}; última: ${pages[pages.length - 1].name}.`);
         const pageItems = pages.map(entry => ({
           name: entry.name,
           getBlob: async () => {
             const bytes = await entry.async("uint8array");
-            const extension = entry.name.split(".").pop().toLowerCase();
-            const mime = extension === "jpg" || extension === "jpeg" ? "image/jpeg" : `image/${extension}`;
-            return new Blob([bytes], { type: mime });
+            return new Blob([bytes], { type: imageMimeType(entry.name) });
           }
         }));
         await renderBook(pageItems, fileName, preview, message, "rtl");
         return true;
       }
-      const reader = await loadUnarchiver(extension);
-      logEvent(`Extractor listo; abriendo ${extension.toUpperCase()} “${fileName}” (${(blob.size / 1048576).toFixed(1)} MiB).`);
-      if (currentArchive) {
-        try { reader.close(currentArchive); } catch { /* ya estaba cerrado */ }
-        currentArchive = null;
-      }
-      currentArchive = await reader.open(new File([blob], fileName));
-      const pages = currentArchive.entries
-        .filter(entry => entry.is_file && /\.(jpe?g|png|webp|gif)$/i.test(entry.name))
+      const rarReader = await loadRarReader();
+      logEvent(`Abriendo CBR/RAR “${fileName}” (${(blob.size / 1048576).toFixed(1)} MiB).`);
+      const archive = await rarReader.unrar(blob);
+      currentArchive = archive;
+      const pages = Object.values(archive.entries)
+        .filter(entry => !entry.isDirectory && imagePagePattern.test(entry.name))
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      if (!pages.length) throw new Error("El archivo no contiene páginas JPG, PNG, WEBP o GIF.");
+      if (!pages.length) throw new Error("El CBR no contiene páginas JPG, PNG, APNG, WEBP, GIF, AVIF o BMP.");
       logEvent(`Archivo comprimido leído: CBR/RAR “${fileName}”; ${pages.length} páginas de imagen. Primera: ${pages[0].name}; última: ${pages[pages.length - 1].name}.`);
-      await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.read() })), fileName, preview, message, "rtl");
+      await renderBook(pages.map(entry => ({ name: entry.name, getBlob: () => entry.blob(imageMimeType(entry.name)) })), fileName, preview, message, "rtl");
       return true;
     } catch (error) {
       showArchiveError(error);
@@ -319,78 +329,6 @@
     logEvent(`Falló la extracción del archivo comprimido: ${error.message || error}`, "ERROR");
     const message = document.querySelector(".torrent-message");
     if (message) message.textContent = `No se pudo abrir el archivo: ${error.message || "formato no compatible"}`;
-  }
-
-  async function openDriveArchive(value, label) {
-    const panel = ensureTorrentPanel(label);
-    const message = panel.querySelector(".torrent-message");
-    const preview = panel.querySelector(".torrent-preview");
-    const id = driveFileId(value);
-    if (!id) {
-      message.textContent = "El enlace del archivo no es válido.";
-      return;
-    }
-    status.textContent = "Preparando el tomo…";
-    message.textContent = "Descargando archivo…";
-    try {
-      logEvent(`Intentando leer “${label}” (ID externo ${id}) como archivo comprimido.`);
-      const response = await fetch(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`);
-      if (!response.ok) throw new Error("Google Drive no permitió descargar el archivo.");
-      const opened = await showArchive(await response.blob(), label, preview, message);
-      if (!opened) throw new Error("El archivo se descargó, pero no se pudieron extraer sus páginas.");
-      status.textContent = "Archivo abierto.";
-    } catch (error) {
-      message.textContent = "No se pudo abrir este ejemplar en este momento.";
-      status.textContent = "No se pudo abrir este ejemplar en este momento.";
-      console.warn("No se pudo leer el archivo externo desde el navegador:", error);
-      logEvent(`El servidor externo rechazó la lectura del archivo (CORS/permisos): ${error.message || error}`, "ERROR");
-    }
-  }
-
-  function drivePreviewUrl(value) {
-    let url;
-    try { url = new URL(value.trim()); } catch { return ""; }
-    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "drive.google.com") return "";
-
-    let fileId = url.searchParams.get("id") || "";
-    if (!fileId) fileId = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)\/(?:view|preview)\/?$/)?.[1] || "";
-    if (!/^[A-Za-z0-9_-]+$/.test(fileId)) return "";
-    return `https://drive.google.com/file/d/${fileId}/preview`;
-  }
-
-  function driveFileId(value) {
-    let url;
-    try { url = new URL(value.trim()); } catch { return ""; }
-    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "drive.google.com") return "";
-    const fileId = url.searchParams.get("id") || url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)\/(?:view|preview)\/?$/)?.[1] || "";
-    return /^[A-Za-z0-9_-]+$/.test(fileId) ? fileId : "";
-  }
-
-  function openDriveFile(value, label = "Documento PDF", kind = "pdf") {
-    if (kind === "cbr" || kind === "cbz") {
-      openDriveArchive(value, label);
-      return true;
-    }
-    document.querySelector(".torrent-panel")?.remove();
-    const previewUrl = drivePreviewUrl(value);
-    if (!previewUrl) {
-      status.textContent = "El archivo del catálogo no tiene una dirección HTTPS válida.";
-      frame.src = "about:blank";
-      frame.hidden = true;
-      empty.hidden = false;
-      return false;
-    }
-    frame.src = previewUrl;
-    frame.title = label;
-    frame.hidden = false;
-    empty.hidden = true;
-    title.textContent = label;
-    if (kind === "pdf") logEvent(`PDF externo “${label}” abierto en el visor integrado; el archivo no está disponible para convertirlo al visor doble.`);
-    status.textContent = kind === "cbr"
-      ? "Este servidor no ofrece una vista previa para el CBR; hará falta el lector de archivos comprimidos."
-      : "Si el visor no carga, revisá que el archivo permita el acceso público.";
-    document.querySelectorAll(".tree-leaf[aria-pressed='true']").forEach(item => item.setAttribute("aria-pressed", "false"));
-    return true;
   }
 
   function addTorrentTrackers(magnet) {
@@ -421,7 +359,6 @@
 
   async function showTorrentFile(file, preview, message, torrentFiles = []) {
     if (currentArchive) {
-      try { getUnarchiver()?.close(currentArchive); } catch { /* se libera al cambiar de archivo */ }
       currentArchive = null;
     }
     if (currentPdfDocument) {
@@ -434,7 +371,7 @@
       message.textContent = "El lector del torrent no ofrece el contenido del archivo en este navegador.";
       return;
     }
-    if (extension === "cbr" || extension === "cbz") {
+    if (["cbr", "cbz", "zip"].includes(extension)) {
       message.textContent = `Descargando ${name} para extraer sus páginas…`;
       try {
         logEvent(`Seleccionado desde torrent: ${name} (${extension.toUpperCase()}), ${(file.length / 1048576).toFixed(1)} MiB.`);
@@ -442,7 +379,7 @@
       }
       catch (readError) { message.textContent = `No se pudo extraer “${name}”: ${readError.message || "error de lectura"}`; return false; }
     }
-    if (!["pdf", "png", "jpg", "jpeg", "webp", "gif"].includes(extension)) {
+    if (!["pdf", "jpg", "jpeg", "png", "apng", "webp", "gif", "avif", "bmp"].includes(extension)) {
       return false;
     }
     try {
@@ -473,7 +410,7 @@
         await renderBook(pages, name, preview, message, "rtl");
         return true;
       } else {
-        const imageFiles = torrentFiles.filter(candidate => /\.(jpe?g|png|webp|gif)$/i.test(candidate.name))
+        const imageFiles = torrentFiles.filter(candidate => imagePagePattern.test(candidate.name))
           .sort((a, b) => (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
         logEvent(`Usando carpeta de imágenes: ${imageFiles.length} páginas; rango ${imageFiles[0]?.name || "vacío"} a ${imageFiles.at(-1)?.name || "vacío"}.`);
         await renderBook(imageFiles.map(candidate => ({ name: candidate.path || candidate.name, getBlob: () => candidate.blob() })), name, preview, message, "rtl");
@@ -498,7 +435,7 @@
       let ready = false;
       const timeout = window.setTimeout(() => {
         if (!ready && panel.isConnected) {
-          message.textContent = "No llegó respuesta de ningún rastreador compatible. El torrent puede estar compartiéndose en qBittorrent, pero esta página necesita que ese cliente acepte conexiones WebTorrent/WebRTC.";
+          message.textContent = "No respondió ningún par compatible. Para que el navegador reciba el torrent, tiene que haber al menos un sembrador WebTorrent/WebRTC activo; compartirlo solo desde qBittorrent no alcanza.";
           status.textContent = "El tomo no está disponible ahora. Probá de nuevo más tarde.";
           logEvent("Tiempo de espera agotado: no llegaron metadatos desde ningún par compatible con WebTorrent/WebRTC.", "WARN");
         }
@@ -516,10 +453,10 @@
         }
         status.textContent = "Tomo conectado. Preparando el visor de páginas…";
         fileList.hidden = true;
-        const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|pdf)$/i.test(file.name));
-        const images = currentTorrent.files.filter(file => /\.(jpe?g|png|webp|gif)$/i.test(file.name));
+        const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|zip|pdf)$/i.test(file.name));
+        const images = currentTorrent.files.filter(file => imagePagePattern.test(file.name));
         supported.sort((a, b) => {
-          const rank = file => /\.cbz$/i.test(file.name) ? 0 : /\.cbr$/i.test(file.name) ? 1 : 2;
+          const rank = file => /\.(?:cbz|zip)$/i.test(file.name) ? 0 : /\.cbr$/i.test(file.name) ? 1 : 2;
           return rank(a) - rank(b);
         });
         const preferred = preferredFile
@@ -622,9 +559,8 @@
         button.setAttribute("aria-pressed", "true");
         return;
       }
-      if (openDriveFile(file.url || "", file.titulo || "Archivo de lectura", kind)) {
-        button.setAttribute("aria-pressed", "true");
-      }
+      status.textContent = "Este ejemplar todavía no tiene un torrent configurado.";
+      logEvent(`Se ignoró “${file.titulo || "Archivo"}”: el catálogo acepta únicamente ejemplares con magnet de torrent.`, "ERROR");
     });
     item.append(button);
     return item;
