@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lector de manga, cómics y artbooks de La Bitácora del Megaroad.">
+  <title>Manga y cómics | La Bitácora del Megaroad</title>
+  <link rel="icon" href="img/favicon.ico">
+  <link rel="stylesheet" href="css/indexstyle.css">
+  <link rel="stylesheet" href="css/lecturas.css">
+  <link rel="stylesheet" href="css/site-components.css">
+</head>
+<body class="logo-only-page">
+  <header class="macross-header">
+    <a class="logo-link" href="index.html" aria-label="Volver a La Bitácora del Megaroad">
+      <img src="img/LaBitacoraDelMegaroad.webp" alt="La Bitácora del Megaroad" class="logo">
+    </a>
+    <h1>MANGA &amp; COMICS</h1>
+  </header>
+
+  <main class="lecturas-layout">
+    <section class="lecturas-visor" aria-labelledby="lecturas-titulo">
+      <div class="lecturas-heading">
+        <span class="lecturas-indicador" aria-hidden="true"></span>
+        <h2 id="lecturas-titulo">Visor de PDF</h2>
+      </div>
+
+      <div class="pdf-frame-wrap">
+        <iframe id="pdf-frame" src="about:blank" title="Visor de PDF de Google Drive"
+                loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+        <div id="pdf-empty" class="pdf-empty">
+          <span class="pdf-empty-icon" aria-hidden="true">▤</span>
+          <p>Elegí un archivo del catálogo.</p>
+          <span>Los documentos se cargan desde Drive; esta página no guarda copias.</span>
+        </div>
+      </div>
+      <p id="pdf-status" class="pdf-status" role="status" aria-live="polite">Elegí una franquicia y un archivo para comenzar.</p>
+    </section>
+
+    <aside class="lecturas-catalogo" aria-labelledby="catalogo-titulo">
+      <div class="catalogo-titulo">
+        <p class="catalogo-kicker">ARCHIVO DE LECTURA</p>
+        <h2 id="catalogo-titulo">Catálogo</h2>
+      </div>
+      <p id="catalogo-status" class="catalogo-status" role="status" aria-live="polite">Cargando catálogo…</p>
+      <ul id="lecturas-tree" class="lecturas-tree" aria-label="Catálogo de lecturas"></ul>
+    </aside>
+  </main>
+
+  <footer class="macross-footer">
+    <a href="index.html" class="boton-bitacora">Volver a La Bitácora del Megaroad</a>
+  </footer>
+
+  <div class="custom-cursor" aria-hidden="true">
+    <svg class="reticle-svg" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28 6 L2 18 L2 62 L28 74" fill="none" stroke="#00ffcc" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M72 6 L98 18 L98 62 L72 74" fill="none" stroke="#00ffcc" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
+      <rect class="corner-square" x="79" y="75.5" width="13" height="20" fill="#00ffcc" transform="rotate(63 85 70)"/>
+    </svg>
+    <div class="lock-text">LOCK ON</div>
+  </div>
+
+  <script src="js/lecturas.js" defer></script>
+  <script src="js/site-shell.js" defer></script>
+</body>
+</html>
