@@ -7,7 +7,7 @@
   <title>Biblioteca Online | La Bitácora del Megaroad</title>
   <link rel="icon" href="img/favicon.ico">
   <link rel="stylesheet" href="css/indexstyle.css">
-  <link rel="stylesheet" href="css/lecturas.css?v=20261228-universal-book">
+  <link rel="stylesheet" href="css/lecturas.css?v=20261228-local-jszip">
   <link rel="stylesheet" href="css/site-components.css">
 </head>
 <body class="logo-only-page">
@@ -48,6 +48,15 @@
     </aside>
   </main>
 
+  <details id="lecturas-debug" class="lecturas-debug" open>
+    <summary>Registro de prueba (información técnica)</summary>
+    <div class="debug-toolbar">
+      <span>Modo de pruebas: acá aparecen los archivos y pasos internos del visor.</span>
+      <button id="clear-debug" type="button">Limpiar registro</button>
+    </div>
+    <pre id="debug-log" role="log" aria-live="polite">Iniciando la Biblioteca Online…</pre>
+  </details>
+
   <aside class="lecturas-aviso" aria-labelledby="lecturas-aviso-titulo">
     <h2 id="lecturas-aviso-titulo">AVISO SOBRE EL CONTENIDO</h2>
     <p>Los materiales de lectura que aparecen en esta sección están alojados en servicios externos, no en los servidores de La Bitácora del Megaroad. La Bitácora no aloja, administra ni controla esos archivos. Su disponibilidad, continuidad y acceso dependen de los servicios externos y de sus propietarios; los enlaces pueden cambiar o dejar de funcionar.</p>
@@ -66,7 +75,8 @@
     <div class="lock-text">LOCK ON</div>
   </div>
 
-  <script src="js/lecturas.js?v=20261228-universal-book" defer></script>
+  <script src="js/vendor/jszip-3.10.1.min.js" defer></script>
+  <script src="js/lecturas.js?v=20261228-local-jszip" defer></script>
   <script src="js/site-shell.js" defer></script>
 </body>
 </html>
