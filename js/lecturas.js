@@ -173,7 +173,9 @@
       invertButton = document.createElement("button");
       invertButton.type = "button";
       invertButton.className = "book-control book-control-toggle";
-      invertButton.textContent = "Lectura invertida";
+      invertButton.setAttribute("aria-label", readingDirection === "rtl" ? "Lectura oriental" : "Lectura occidental");
+      invertButton.title = "Cambiar el sentido de lectura";
+      invertButton.innerHTML = `<span class="book-switch-label">Lectura ${readingDirection === "rtl" ? "oriental" : "occidental"}</span><span class="book-switch-track" aria-hidden="true"><span class="book-switch-order book-switch-order-western">123</span><span class="book-switch-order book-switch-order-eastern">321</span><span class="book-switch-thumb"></span></span>`;
       invertButton.setAttribute("aria-pressed", String(readingDirection === "rtl"));
       controls.append(invertButton);
     }
@@ -184,8 +186,8 @@
     let spreadIndex = 0;
     let lastSpreadIndex = 0;
     let isTurning = false;
-    previous.textContent = "← Anterior";
-    next.textContent = "Siguiente →";
+    previous.textContent = readingDirection === "rtl" ? "Anterior →" : "← Anterior";
+    next.textContent = readingDirection === "rtl" ? "← Siguiente" : "Siguiente →";
     previous.setAttribute("aria-label", "Anterior");
     next.setAttribute("aria-label", "Siguiente");
 
@@ -246,7 +248,10 @@
         }
         overlay.append(front, back);
         sheet.append(overlay);
-        overlay.classList.add(turningForward ? "book-turn-forward" : "book-turn-backward");
+        const turnClass = readingDirection === "rtl"
+          ? (turningForward ? "book-turn-forward-rtl" : "book-turn-backward-rtl")
+          : (turningForward ? "book-turn-forward" : "book-turn-backward");
+        overlay.classList.add(turnClass);
         await new Promise(resolve => {
           let completed = false;
           const finish = () => {
