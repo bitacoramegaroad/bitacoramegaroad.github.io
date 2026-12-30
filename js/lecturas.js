@@ -465,7 +465,7 @@
     }
   }
 
-  async function openTorrent(magnet, label, preferredFile = "", direction = "ltr", allowDirectionToggle = false) {
+  async function openTorrent(magnet, label, direction = "ltr", allowDirectionToggle = false) {
     const panel = ensureTorrentPanel(label);
     const message = panel.querySelector(".torrent-message");
     const fileList = panel.querySelector(".torrent-files");
@@ -500,18 +500,11 @@
         fileList.hidden = true;
         const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|zip|pdf)$/i.test(file.name));
         const images = currentTorrent.files.filter(file => imagePagePattern.test(file.name));
-        supported.sort((a, b) => {
-          const rank = file => /\.(?:cbz|zip)$/i.test(file.name) ? 0 : /\.cbr$/i.test(file.name) ? 1 : 2;
-          return rank(a) - rank(b);
-        });
-        const preferred = preferredFile
-          ? currentTorrent.files.find(file => file.name === preferredFile || file.path === preferredFile)
-          : null;
-        const fallbackSources = [...supported, ...(images.length ? [images[0]] : [])];
-        const sources = preferred
-          ? [preferred, ...fallbackSources.filter(file => file !== preferred)]
-          : fallbackSources;
-        if (preferred) logEvent(`El catálogo pidió probar primero el archivo ${preferred.path || preferred.name}.`);
+        supported.sort((a, b) => a.length - b.length || (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
+        const sources = [...supported, ...(images.length ? [images[0]] : [])];
+        if (supported.length) {
+          logEvent(`Alternativas ordenadas por tamaño (menor primero): ${supported.map(file => `${file.path || file.name} (${(file.length / 1048576).toFixed(2)} MiB)`).join("; ")}.`);
+        }
         if (!sources.length) {
           message.textContent = "No se pudo abrir este título en este momento.";
           panel.classList.add("is-error");
@@ -596,18 +589,18 @@
     item.querySelectorAll(".menu-item").forEach(descendant => closeMenu(descendant));
   }
 
-  function createFileButton(file, formatId) {
+  function createFileButton(file, formatId, label = file.titulo || "Abrir lectura") {
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tree-leaf";
-    button.textContent = file.titulo || "PDF sin título";
+    button.textContent = label;
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => {
       const kind = (file.tipo || "pdf").toLowerCase();
       if (kind === "torrent") {
         const direction = file.direccionLectura === "rtl" ? "rtl" : "ltr";
-        openTorrent(file.magnet || "", file.titulo || "Torrent", file.archivoPreferido || "", direction, formatId === "manga");
+        openTorrent(file.magnet || "", file.titulo || "Torrent", direction, formatId === "manga");
         document.querySelectorAll(".tree-leaf[aria-pressed='true']").forEach(item => item.setAttribute("aria-pressed", "false"));
         button.setAttribute("aria-pressed", "true");
         return;
@@ -621,7 +614,11 @@
 
   function createFormat(format) {
     const files = Array.isArray(format.archivos) ? format.archivos : [];
-    const children = files.map(file => createFileButton(file, format.id));
+    const children = files.map(file => createMenu(
+      file.titulo || "Título sin nombre",
+      [createFileButton(file, format.id, file.lecturaLabel || "Abrir lectura")],
+      "work-menu"
+    ));
     if (!children.length) {
       const emptyItem = document.createElement("li");
       emptyItem.className = "estado";
