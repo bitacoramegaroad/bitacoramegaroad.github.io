@@ -315,7 +315,10 @@
   transition: max-height .28s ease, opacity .2s ease, padding .2s ease;
 }
 .lecturas-tree .menu-item.active > .submenu { max-height: 1800px; padding-bottom: 8px; opacity: 1; }
-.lecturas-tree .format-menu > .menu-header { color: var(--mr-text-soft); font-size: .75rem; }
+.lecturas-tree .format-menu > .menu-header { color: #f3f5f7; font-size: .75rem; }
+.lecturas-tree .work-menu > .menu-header { color: #ffd166; font-size: .73rem; }
+.lecturas-tree .work-menu > .menu-header:hover,
+.lecturas-tree .work-menu.active > .menu-header { color: #ffe29a; }
 .lecturas-tree .tree-leaf {
   display: block;
   width: 100%;
