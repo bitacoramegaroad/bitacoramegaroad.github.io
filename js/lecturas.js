@@ -123,11 +123,59 @@
     return window.pdfReaderPromise;
   }
 
-  async function renderBook(pages, label, preview, message, direction = "ltr", allowDirectionToggle = false) {
+  async function getPageDimensions(page) {
+    if (typeof page.getDimensions === "function") return page.getDimensions();
+    const blob = await page.getBlob();
+    if (typeof createImageBitmap === "function") {
+      const bitmap = await createImageBitmap(blob);
+      const dimensions = { width: bitmap.width, height: bitmap.height };
+      bitmap.close?.();
+      return dimensions;
+    }
+    const url = URL.createObjectURL(blob);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function renderBook(pages, label, preview, message, direction = "ltr", allowDirectionToggle = false, knownDimensions = null) {
     if (!pages.length) throw new Error("El tomo no contiene páginas que se puedan mostrar.");
     let readingDirection = direction;
     preview.replaceChildren();
-    const spreadCount = Math.ceil(pages.length / 2);
+    message.textContent = "Analizando orientación de las páginas…";
+    const dimensions = knownDimensions || [];
+    if (!knownDimensions) {
+      for (let start = 0; start < pages.length; start += 6) {
+        const batch = pages.slice(start, start + 6);
+        const batchDimensions = await Promise.all(batch.map(page => getPageDimensions(page)));
+        dimensions.push(...batchDimensions);
+        message.textContent = `Analizando orientación… ${Math.min(start + batch.length, pages.length)} de ${pages.length}`;
+      }
+    }
+    const spreads = [];
+    for (let pageIndex = 0; pageIndex < pages.length;) {
+      if (dimensions[pageIndex].width > dimensions[pageIndex].height) {
+        spreads.push({ indices: [pageIndex], double: true });
+        pageIndex += 1;
+      } else {
+        const nextIndex = pageIndex + 1;
+        if (nextIndex < pages.length && dimensions[nextIndex].height >= dimensions[nextIndex].width) {
+          spreads.push({ indices: [pageIndex, nextIndex], double: false });
+          pageIndex += 2;
+        } else {
+          spreads.push({ indices: [pageIndex], double: false });
+          pageIndex += 1;
+        }
+      }
+    }
+    const spreadCount = spreads.length;
+    const doublePageCount = spreads.filter(spread => spread.double).length;
+    logEvent(`Orientación analizada: ${doublePageCount} imagen(es) horizontal(es) detectada(s) como doble página.`);
     status.textContent = "Libro listo para leer.";
     currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
     currentBookPageUrls = [];
@@ -149,14 +197,20 @@
     leftPage.className = rightPage.className = "book-page";
     const leftImage = document.createElement("img");
     const rightImage = document.createElement("img");
+    const doubleImage = document.createElement("img");
     for (const image of [leftImage, rightImage]) {
       image.className = "book-page-image";
       image.alt = "";
       image.draggable = false;
+      image.hidden = true;
     }
+    doubleImage.className = "book-double-page";
+    doubleImage.alt = "";
+    doubleImage.draggable = false;
+    doubleImage.hidden = true;
     leftPage.append(leftImage);
     rightPage.append(rightImage);
-    sheet.append(leftPage, rightPage);
+    sheet.append(leftPage, rightPage, doubleImage);
     const previous = document.createElement("button");
     previous.type = "button";
     previous.className = "book-control book-control-previous";
@@ -184,15 +238,26 @@
     preview.append(book);
 
     let spreadIndex = 0;
-    let lastSpreadIndex = 0;
     let isTurning = false;
     previous.textContent = readingDirection === "rtl" ? "Anterior →" : "← Anterior";
     next.textContent = readingDirection === "rtl" ? "← Siguiente" : "Siguiente →";
     previous.setAttribute("aria-label", "Anterior");
     next.setAttribute("aria-label", "Siguiente");
 
+    function visualIndices(spread) {
+      if (spread.double) return { left: null, right: null, double: spread.indices[0] };
+      if (spread.indices.length === 1) {
+        return readingDirection === "rtl"
+          ? { left: null, right: spread.indices[0], double: null }
+          : { left: spread.indices[0], right: null, double: null };
+      }
+      return readingDirection === "rtl"
+        ? { left: spread.indices[1], right: spread.indices[0], double: null }
+        : { left: spread.indices[0], right: spread.indices[1], double: null };
+    }
+
     async function setImage(image, pageIndex) {
-      if (pageIndex >= pages.length) {
+      if (pageIndex === null || pageIndex === undefined || pageIndex < 0 || pageIndex >= pages.length) {
         image.removeAttribute("src");
         image.hidden = true;
         return;
@@ -208,89 +273,114 @@
     async function goTo(nextIndex, animate = true) {
       if (isTurning) return false;
       const targetSpread = Math.max(0, Math.min(nextIndex, spreadCount - 1));
-      if (targetSpread === spreadIndex && leftImage.src) return true;
-      lastSpreadIndex = spreadIndex;
-      const first = targetSpread * 2;
-      const second = first + 1;
-      const leftIndex = readingDirection === "rtl" ? second : first;
-      const rightIndex = readingDirection === "rtl" ? first : second;
-      const visibleIndices = [first, second].filter(pageIndex => pageIndex < pages.length);
+      if (targetSpread === spreadIndex && (leftImage.src || rightImage.src || doubleImage.src)) return true;
+      const oldSpreadIndex = spreadIndex;
+      const oldSpread = spreads[oldSpreadIndex];
+      const newSpread = spreads[targetSpread];
+      const targetVisual = visualIndices(newSpread);
+      const visibleIndices = newSpread.indices;
+      let fadeTurn = false;
       let turnUrl = "";
-      if (animate && leftImage.src && targetSpread !== lastSpreadIndex) {
+      if (animate && targetSpread !== oldSpreadIndex) {
         isTurning = true;
         message.textContent = "Pasando página…";
-        const turningForward = targetSpread > lastSpreadIndex;
-        const sourceImage = turningForward
-          ? (readingDirection === "rtl" ? leftImage : rightImage)
-          : (readingDirection === "rtl" ? rightImage : leftImage);
-        const reversePageIndex = turningForward
-          ? (readingDirection === "rtl" ? rightIndex : leftIndex)
-          : (readingDirection === "rtl" ? leftIndex : rightIndex);
-        const overlay = document.createElement("div");
-        overlay.className = "book-turn-leaf";
-        const front = document.createElement("img");
-        front.className = "book-turn-face book-turn-front";
-        front.src = sourceImage.src;
-        front.alt = "";
-        const back = document.createElement("img");
-        back.className = "book-turn-face book-turn-back";
-        back.alt = "";
-        try {
-          if (reversePageIndex < pages.length) {
-            turnUrl = URL.createObjectURL(await pages[reversePageIndex].getBlob());
-            back.src = turnUrl;
+        const turningForward = targetSpread > oldSpreadIndex;
+        if (oldSpread.double || newSpread.double) {
+          fadeTurn = true;
+          sheet.classList.add("book-sheet-turning-double");
+          await new Promise(resolve => window.setTimeout(resolve, 140));
+        } else {
+          const sourceImage = turningForward
+            ? (readingDirection === "rtl" ? leftImage : rightImage)
+            : (readingDirection === "rtl" ? rightImage : leftImage);
+          const reversePageIndex = turningForward
+            ? (readingDirection === "rtl" ? targetVisual.left : targetVisual.right)
+            : (readingDirection === "rtl" ? targetVisual.right : targetVisual.left);
+          const overlay = document.createElement("div");
+          overlay.className = "book-turn-leaf";
+          const front = document.createElement("img");
+          front.className = "book-turn-face book-turn-front";
+          front.src = sourceImage.src;
+          front.alt = "";
+          const back = document.createElement("img");
+          back.className = "book-turn-face book-turn-back";
+          back.alt = "";
+          try {
+            if (reversePageIndex !== null && reversePageIndex !== undefined) {
+              turnUrl = URL.createObjectURL(await pages[reversePageIndex].getBlob());
+              back.src = turnUrl;
+            }
+          } catch (error) {
+            isTurning = false;
+            message.textContent = "No se pudo cargar esta apertura.";
+            logEvent(`No se pudo preparar el dorso de la página: ${error.message || error}`, "ERROR");
+            return false;
           }
-        } catch (error) {
-          isTurning = false;
-          message.textContent = "No se pudo cargar esta apertura.";
-          logEvent(`No se pudo preparar el dorso de la página: ${error.message || error}`, "ERROR");
-          return false;
+          overlay.append(front, back);
+          sheet.append(overlay);
+          const turnClass = readingDirection === "rtl"
+            ? (turningForward ? "book-turn-forward-rtl" : "book-turn-backward-rtl")
+            : (turningForward ? "book-turn-forward" : "book-turn-backward");
+          overlay.classList.add(turnClass);
+          await new Promise(resolve => {
+            let completed = false;
+            const finish = () => {
+              if (completed) return;
+              completed = true;
+              overlay.remove();
+              resolve();
+            };
+            overlay.addEventListener("animationend", finish, { once: true });
+            window.setTimeout(finish, 850);
+          });
+          if (turnUrl) URL.revokeObjectURL(turnUrl);
         }
-        overlay.append(front, back);
-        sheet.append(overlay);
-        const turnClass = readingDirection === "rtl"
-          ? (turningForward ? "book-turn-forward-rtl" : "book-turn-backward-rtl")
-          : (turningForward ? "book-turn-forward" : "book-turn-backward");
-        overlay.classList.add(turnClass);
-        await new Promise(resolve => {
-          let completed = false;
-          const finish = () => {
-            if (completed) return;
-            completed = true;
-            overlay.remove();
-            resolve();
-          };
-          overlay.addEventListener("animationend", finish, { once: true });
-          window.setTimeout(finish, 850);
-        });
-        if (turnUrl) URL.revokeObjectURL(turnUrl);
       }
 
       const oldPageUrls = currentBookPageUrls;
       currentBookPageUrls = [];
       try {
-        await Promise.all([setImage(leftImage, leftIndex), setImage(rightImage, rightIndex)]);
+        if (newSpread.double) {
+          leftImage.hidden = true;
+          rightImage.hidden = true;
+          doubleImage.hidden = false;
+          const blob = await pages[targetVisual.double].getBlob();
+          const url = URL.createObjectURL(blob);
+          currentBookPageUrls.push(url);
+          doubleImage.src = url;
+          doubleImage.alt = `${label}, página doble ${targetVisual.double + 1}`;
+        } else {
+          doubleImage.hidden = true;
+          doubleImage.removeAttribute("src");
+          await Promise.all([setImage(leftImage, targetVisual.left), setImage(rightImage, targetVisual.right)]);
+        }
       } catch (error) {
         oldPageUrls.forEach(url => URL.revokeObjectURL(url));
         currentBookPageUrls.forEach(url => URL.revokeObjectURL(url));
         currentBookPageUrls = [];
+        sheet.classList.remove("book-sheet-turning-double");
         isTurning = false;
         message.textContent = "No se pudo cargar esta apertura.";
         logEvent(`No se pudo renderizar esta apertura: ${error.message || error}`, "ERROR");
         return false;
       }
       spreadIndex = targetSpread;
-      counter.textContent = visibleIndices.length === 1
-        ? `${visibleIndices[0] + 1} / ${pages.length}`
-        : `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`;
+      const firstPage = visibleIndices[0] + 1;
+      const lastPage = visibleIndices[visibleIndices.length - 1] + 1;
+      counter.textContent = newSpread.double
+        ? `${firstPage} (doble) / ${pages.length}`
+        : visibleIndices.length === 1
+          ? `${firstPage} / ${pages.length}`
+          : `${firstPage}–${lastPage} / ${pages.length}`;
       previous.disabled = spreadIndex === 0;
       next.disabled = spreadIndex === spreadCount - 1;
       message.textContent = "Libro listo para leer.";
       const panel = message.closest(".torrent-panel");
       panel?.classList.remove("is-loading", "is-error");
       panel?.setAttribute("aria-busy", "false");
-      logEvent(`Visor: páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")} de ${pages.length}.`);
+      logEvent(`Visor: ${newSpread.double ? `página doble ${firstPage}` : `páginas ${visibleIndices.map(pageIndex => pageIndex + 1).join(" y ")}`} de ${pages.length}.`);
       oldPageUrls.forEach(url => URL.revokeObjectURL(url));
+      if (fadeTurn) window.requestAnimationFrame(() => sheet.classList.remove("book-sheet-turning-double"));
       isTurning = false;
       return true;
     }
@@ -310,10 +400,10 @@
       invertButton.addEventListener("click", () => {
         const nextDirection = readingDirection === "rtl" ? "ltr" : "rtl";
         logEvent(`Lectura invertida ${nextDirection === "rtl" ? "activada" : "desactivada"} para “${label}”.`);
-        void renderBook(pages, label, preview, message, nextDirection, true);
+        void renderBook(pages, label, preview, message, nextDirection, true, dimensions);
       });
     }
-    logEvent(`Visor preparado: ${label}; ${pages.length} páginas en ${spreadCount} aperturas dobles; dirección ${readingDirection === "rtl" ? "derecha a izquierda" : "izquierda a derecha"}.`);
+    logEvent(`Visor preparado: ${label}; ${pages.length} imágenes en ${spreadCount} aperturas, incluidas ${doublePageCount} dobles; dirección ${readingDirection === "rtl" ? "derecha a izquierda" : "izquierda a derecha"}.`);
     const firstSpreadLoaded = await goTo(0, false);
     if (!firstSpreadLoaded) {
       if (currentBookKeyHandler) document.removeEventListener("keydown", currentBookKeyHandler);
@@ -435,6 +525,11 @@
         logEvent(`PDF abierto: ${currentPdfDocument.numPages} páginas.`);
         const pages = Array.from({ length: currentPdfDocument.numPages }, (_, pageIndex) => ({
           name: `${name} — página ${pageIndex + 1}`,
+          getDimensions: async () => {
+            const pdfPage = await currentPdfDocument.getPage(pageIndex + 1);
+            const viewport = pdfPage.getViewport({ scale: 1 });
+            return { width: viewport.width, height: viewport.height };
+          },
           getBlob: async () => {
             const pdfPage = await currentPdfDocument.getPage(pageIndex + 1);
             const viewport = pdfPage.getViewport({ scale: 1.45 });
@@ -465,7 +560,7 @@
     }
   }
 
-  async function openTorrent(magnet, label, direction = "ltr", allowDirectionToggle = false) {
+  async function openTorrent(magnet, label, direction = "ltr", allowDirectionToggle = false, preferredFileName = "") {
     const panel = ensureTorrentPanel(label);
     const message = panel.querySelector(".torrent-message");
     const fileList = panel.querySelector(".torrent-files");
@@ -501,8 +596,16 @@
         const supported = currentTorrent.files.filter(file => /\.(cbr|cbz|zip|pdf)$/i.test(file.name));
         const images = currentTorrent.files.filter(file => imagePagePattern.test(file.name));
         supported.sort((a, b) => a.length - b.length || (a.path || a.name).localeCompare(b.path || b.name, undefined, { numeric: true }));
-        const sources = [...supported, ...(images.length ? [images[0]] : [])];
-        if (supported.length) {
+        const preferred = preferredFileName
+          ? currentTorrent.files.find(file => file.name === preferredFileName || (file.path || "").endsWith(`/${preferredFileName}`))
+          : null;
+        const sources = preferredFileName
+          ? (preferred ? [preferred] : [])
+          : [...supported, ...(images.length ? [images[0]] : [])];
+        if (preferredFileName && !preferred) {
+          logEvent(`No se encontró “${preferredFileName}” dentro del torrent.`, "ERROR");
+        }
+        if (!preferredFileName && supported.length) {
           logEvent(`Alternativas ordenadas por tamaño (menor primero): ${supported.map(file => `${file.path || file.name} (${(file.length / 1048576).toFixed(2)} MiB)`).join("; ")}.`);
         }
         if (!sources.length) {
@@ -589,7 +692,8 @@
     item.querySelectorAll(".menu-item").forEach(descendant => closeMenu(descendant));
   }
 
-  function createFileButton(file, formatId, label = file.titulo || "Abrir lectura") {
+  function createFileButton(file, formatId, volume = {}) {
+    const label = volume.titulo || file.lecturaLabel || "Abrir lectura";
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
@@ -600,7 +704,8 @@
       const kind = (file.tipo || "pdf").toLowerCase();
       if (kind === "torrent") {
         const direction = file.direccionLectura === "rtl" ? "rtl" : "ltr";
-        openTorrent(file.magnet || "", file.titulo || "Torrent", direction, formatId === "manga");
+        const readerTitle = `${file.titulo || "Torrent"} — ${label}`;
+        openTorrent(file.magnet || "", readerTitle, direction, formatId === "manga", volume.archivo || "");
         document.querySelectorAll(".tree-leaf[aria-pressed='true']").forEach(item => item.setAttribute("aria-pressed", "false"));
         button.setAttribute("aria-pressed", "true");
         return;
@@ -620,7 +725,7 @@
         : [{ titulo: file.lecturaLabel || "Abrir lectura" }];
       return createMenu(
         file.titulo || "Título sin nombre",
-        volumes.map(volume => createFileButton(file, format.id, volume.titulo || "Tomo")),
+        volumes.map(volume => createFileButton(file, format.id, volume)),
         "work-menu"
       );
     });
