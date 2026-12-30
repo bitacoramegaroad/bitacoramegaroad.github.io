@@ -7,6 +7,10 @@
   margin: 30px auto;
 }
 .lecturas-layout.is-reader-expanded { grid-template-columns: minmax(0, 1fr); }
+.lecturas-layout.is-reader-expanded .lecturas-sidebar { display: contents; }
+.lecturas-layout.is-reader-expanded #megaroad-radio { grid-row: 1; width: 300px; max-width: 100%; justify-self: center; }
+.lecturas-layout.is-reader-expanded .lecturas-catalogo { grid-row: 2; width: min(300px, 100%); justify-self: center; }
+.lecturas-layout.is-reader-expanded .lecturas-visor { grid-row: 3; }
 .lecturas-sidebar { display: flex; min-width: 0; flex-direction: column; gap: 18px; }
 
 .lecturas-visor,
