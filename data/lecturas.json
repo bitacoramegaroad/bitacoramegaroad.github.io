@@ -9,9 +9,11 @@
           "titulo": "Manga",
           "archivos": [
             {
-              "titulo": "Macross 7 Trash 1",
+              "titulo": "Macross 7 Trash",
+              "tomos": [
+                { "titulo": "Tomo 1" }
+              ],
               "tipo": "torrent",
-              "archivoPreferido": "M7T1.cbz",
               "magnet": "magnet:?xt=urn:btih:baa7fbd7a175ba89fb5d4e9d78e7421b8ea1955e&dn=Macross%20mangas"
             }
           ]
@@ -41,7 +43,10 @@
           "titulo": "Manga",
           "archivos": [
             {
-              "titulo": "Love Lucky 1–10",
+              "titulo": "Love Lucky",
+              "tomos": [
+                { "titulo": "Tomos 1–10" }
+              ],
               "tipo": "torrent",
               "magnet": "magnet:?xt=urn:btih:4ce1ba41dd7f37b2f55c4529c65a0670bd7309c4&xt=urn:btmh:12209ad84cd3ad55b5114b7afb7d52ec190d10b17b27173f11799054e774040e958a&dn=Love%20Lucky%201-10.zip&xl=24148569&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&tr=wss%3A%2F%2Ftracker.webtorrent.dev&ws=https%3A%2F%2Fbitacoramegaroad.github.io%2F"
             }
