@@ -1,4 +1,12 @@
 (() => {
+  if (!document.querySelector('link[data-radio-style]')) {
+    const radioStyle = document.createElement("link");
+    radioStyle.rel = "stylesheet";
+    radioStyle.href = new URL("css/radio.css?v=20261230-radio-v1", document.baseURI).href;
+    radioStyle.dataset.radioStyle = "true";
+    document.head.appendChild(radioStyle);
+  }
+
   if (!document.querySelector('script[data-visit-tracker]')) {
     const tracker = document.createElement("script");
     tracker.src = new URL("js/visit-tracker.js", document.baseURI).href;
