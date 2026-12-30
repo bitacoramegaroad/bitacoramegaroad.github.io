@@ -605,10 +605,9 @@
       let ready = false;
       const timeout = window.setTimeout(() => {
         if (!ready && panel.isConnected) {
-          message.textContent = "Este título no está disponible en este momento. Probá de nuevo más tarde.";
-          status.textContent = "No se pudo abrir la lectura. Probá de nuevo más tarde.";
-          panel.classList.add("is-error");
-          logEvent("Tiempo de espera agotado: no llegaron metadatos desde ningún par compatible con WebTorrent/WebRTC.", "WARN");
+          message.textContent = "La búsqueda está tardando más de lo normal. Sigue intentando conectar; no necesitas recargar la página.";
+          status.textContent = "Buscando fuentes…";
+          logEvent("La búsqueda de fuentes superó 30 segundos; WebTorrent sigue intentando conectar.", "INFO");
         }
       }, 30000);
       const torrent = client.add(addTorrentTrackers(magnet), currentTorrent => {
