@@ -11,55 +11,207 @@
             {
               "titulo": "Macross 7 Trash",
               "tomos": [
-                { "titulo": "Tomo 1", "archivo": "Macross 7 Trash - Tomo 1.zip" },
-                { "titulo": "Tomo 2", "archivo": "Macross 7 Trash - Tomo 2.zip" },
-                { "titulo": "Tomo 3", "archivo": "Macross 7 Trash - Tomo 3.zip" },
-                { "titulo": "Tomo 4", "archivo": "Macross 7 Trash - Tomo 4.zip" },
-                { "titulo": "Tomo 5", "archivo": "Macross 7 Trash - Tomo 5.zip" },
-                { "titulo": "Tomo 6", "archivo": "Macross 7 Trash - Tomo 6.zip" },
-                { "titulo": "Tomo 7", "archivo": "Macross 7 Trash - Tomo 7.zip" },
-                { "titulo": "Tomo 8", "archivo": "Macross 7 Trash - Tomo 8.zip" },
-                { "titulo": "Tomo 9", "archivo": "Macross 7 Trash - Tomo 9.zip" },
-                { "titulo": "Tomo 10", "archivo": "Macross 7 Trash - Tomo 10.zip" },
-                { "titulo": "Tomo 11", "archivo": "Macross 7 Trash - Tomo 11.zip" },
-                { "titulo": "Tomo 12", "archivo": "Macross 7 Trash - Tomo 12.zip" },
-                { "titulo": "Tomo 13", "archivo": "Macross 7 Trash - Tomo 13.zip" },
-                { "titulo": "Tomo 14", "archivo": "Macross 7 Trash - Tomo 14.zip" },
-                { "titulo": "Tomo 15", "archivo": "Macross 7 Trash - Tomo 15.zip" },
-                { "titulo": "Tomo 16", "archivo": "Macross 7 Trash - Tomo 16.zip" }
+                {
+                  "titulo": "Tomo 1",
+                  "archivo": "Macross 7 Trash - Tomo 1.zip"
+                },
+                {
+                  "titulo": "Tomo 2",
+                  "archivo": "Macross 7 Trash - Tomo 2.zip"
+                },
+                {
+                  "titulo": "Tomo 3",
+                  "archivo": "Macross 7 Trash - Tomo 3.zip"
+                },
+                {
+                  "titulo": "Tomo 4",
+                  "archivo": "Macross 7 Trash - Tomo 4.zip"
+                },
+                {
+                  "titulo": "Tomo 5",
+                  "archivo": "Macross 7 Trash - Tomo 5.zip"
+                },
+                {
+                  "titulo": "Tomo 6",
+                  "archivo": "Macross 7 Trash - Tomo 6.zip"
+                },
+                {
+                  "titulo": "Tomo 7",
+                  "archivo": "Macross 7 Trash - Tomo 7.zip"
+                },
+                {
+                  "titulo": "Tomo 8",
+                  "archivo": "Macross 7 Trash - Tomo 8.zip"
+                },
+                {
+                  "titulo": "Tomo 9",
+                  "archivo": "Macross 7 Trash - Tomo 9.zip"
+                },
+                {
+                  "titulo": "Tomo 10",
+                  "archivo": "Macross 7 Trash - Tomo 10.zip"
+                },
+                {
+                  "titulo": "Tomo 11",
+                  "archivo": "Macross 7 Trash - Tomo 11.zip"
+                },
+                {
+                  "titulo": "Tomo 12",
+                  "archivo": "Macross 7 Trash - Tomo 12.zip"
+                },
+                {
+                  "titulo": "Tomo 13",
+                  "archivo": "Macross 7 Trash - Tomo 13.zip"
+                },
+                {
+                  "titulo": "Tomo 14",
+                  "archivo": "Macross 7 Trash - Tomo 14.zip"
+                },
+                {
+                  "titulo": "Tomo 15",
+                  "archivo": "Macross 7 Trash - Tomo 15.zip"
+                },
+                {
+                  "titulo": "Tomo 16",
+                  "archivo": "Macross 7 Trash - Tomo 16.zip"
+                }
               ],
               "tipo": "torrent",
               "magnet": "magnet:?xt=urn:btih:2ff89dbc9cb153d836b56e7a81e3e19905d16148&dn=Macross%207%20Trash&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&tr=wss%3A%2F%2Ftracker.webtorrent.dev"
             }
           ]
         },
-        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
-        { "id": "novelas", "titulo": "Novelas", "archivos": [] },
-        { "id": "otros", "titulo": "Otros", "archivos": [] }
+        {
+          "id": "artbooks",
+          "titulo": "Artbooks",
+          "archivos": [
+            {
+              "titulo": "Macross Artworks",
+              "tomos": [
+                {
+                  "titulo": "Variable Fighter Episode Archives Vol. 1",
+                  "archivo": "Variable Fighter Episode Archives vol 1.pdf"
+                },
+                {
+                  "titulo": "SDF-1 Macross VF-1 Squadrons",
+                  "archivo": "Variable Fighter Master File - SDF-1 Macross VF-1 Squadrons.pdf"
+                },
+                {
+                  "titulo": "VF-1 Battroid Valkyrie",
+                  "archivo": "Variable Fighter Master File - VF-1 Battroid Valkyrie.pdf"
+                },
+                {
+                  "titulo": "VF-0 Phoenix",
+                  "archivo": "Variable Fighter Master File VF-0 Phoenix.pdf"
+                },
+                {
+                  "titulo": "VF-1 Valkyrie Space Wings",
+                  "archivo": "Variable Fighter Master File VF-1 Valkyrie Space Wings.pdf"
+                },
+                {
+                  "titulo": "VF-1 Valkyrie Stratosphere Wings",
+                  "archivo": "Variable Fighter Master File VF-1 Valkyrie Stratosphere Wings.pdf"
+                },
+                {
+                  "titulo": "VF-11 Thunderbolt",
+                  "archivo": "Variable Fighter Master File VF-11 Thunderbolt.pdf"
+                },
+                {
+                  "titulo": "VF-19 Excalibur",
+                  "archivo": "Variable Fighter Master File VF-19 Excalibur.pdf"
+                },
+                {
+                  "titulo": "VF-1S Roy Focker Special",
+                  "archivo": "Variable Fighter Master File VF-1S Roy Focker Special.pdf"
+                },
+                {
+                  "titulo": "VF-22 Sturmvogel II",
+                  "archivo": "Variable Fighter Master File VF-22 Sturmvogel II.pdf"
+                },
+                {
+                  "titulo": "VF-25 Messiah",
+                  "archivo": "Variable Fighter Master File VF-25 Messiah.pdf"
+                },
+                {
+                  "titulo": "VF-31 Siegfried",
+                  "archivo": "Variable Fighter Master File VF-31 Siegfried.pdf"
+                },
+                {
+                  "titulo": "VF-31AX Kairos Plus",
+                  "archivo": "Variable Fighter Master File VF-31AX Kairos Plus.pdf"
+                },
+                {
+                  "titulo": "VF-4 Lightning III",
+                  "archivo": "Variable Fighter Master File VF-4 Lightning III.pdf"
+                }
+              ],
+              "tipo": "torrent",
+              "magnet": "magnet:?xt=urn:btih:76ade4a818a586bc60aa5fc851185167dbcda6af&dn=VARIABLE%20FIGHTER%20MASTER%20FILES&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&tr=wss%3A%2F%2Ftracker.webtorrent.dev"
+            }
+          ]
+        },
+        {
+          "id": "novelas",
+          "titulo": "Novelas",
+          "archivos": []
+        },
+        {
+          "id": "otros",
+          "titulo": "Otros",
+          "archivos": []
+        }
       ]
     },
     {
       "id": "robotech",
       "titulo": "ROBOTECH",
       "formatos": [
-        { "id": "comics", "titulo": "Cómics", "archivos": [] },
-        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
-        { "id": "novelas", "titulo": "Novelas", "archivos": [] },
-        { "id": "otros", "titulo": "Otros", "archivos": [] }
+        {
+          "id": "comics",
+          "titulo": "Cómics",
+          "archivos": []
+        },
+        {
+          "id": "artbooks",
+          "titulo": "Artbooks",
+          "archivos": []
+        },
+        {
+          "id": "novelas",
+          "titulo": "Novelas",
+          "archivos": []
+        },
+        {
+          "id": "otros",
+          "titulo": "Otros",
+          "archivos": []
+        }
       ]
     },
     {
       "id": "varios",
       "titulo": "VARIOS",
       "formatos": [
-        { "id": "comics", "titulo": "Cómics", "archivos": [] },
+        {
+          "id": "comics",
+          "titulo": "Cómics",
+          "archivos": []
+        },
         {
           "id": "manga",
           "titulo": "Manga",
           "archivos": []
         },
-        { "id": "artbooks", "titulo": "Artbooks", "archivos": [] },
-        { "id": "otros", "titulo": "Otros", "archivos": [] }
+        {
+          "id": "artbooks",
+          "titulo": "Artbooks",
+          "archivos": []
+        },
+        {
+          "id": "otros",
+          "titulo": "Otros",
+          "archivos": []
+        }
       ]
     }
   ]
