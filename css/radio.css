@@ -1,0 +1,210 @@
+/* Megaroad Radio: visual compartido para el reproductor de la Bitácora. */
+#megaroad-radio {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  margin: 0 0 20px;
+  padding: 16px;
+  overflow: hidden;
+  color: #f3f5f7;
+  font-family: var(--mr-font-display, inherit);
+  background: linear-gradient(145deg, rgba(10, 24, 25, .98), rgba(8, 12, 17, .98));
+  border: 1px solid rgba(0, 255, 204, .42);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .34), 0 0 24px rgba(0, 255, 204, .07);
+}
+
+#megaroad-radio *,
+#megaroad-radio *::before,
+#megaroad-radio *::after { box-sizing: border-box; }
+
+#megaroad-radio .radio-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(0, 255, 204, .26);
+}
+
+#megaroad-radio .radio-icon {
+  color: #00ffcc;
+  font-size: 22px;
+  line-height: 1;
+  text-shadow: 0 0 9px rgba(0, 255, 204, .38);
+}
+
+#megaroad-radio .radio-title {
+  flex: 1;
+  margin: 0;
+  color: #00ffcc;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#megaroad-radio .radio-select-label {
+  display: block;
+  margin: 0 0 5px;
+  color: #f3f5f7;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+#megaroad-radio #playlist-select {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  margin: 0;
+  padding: 7px 9px;
+  color: #f3f5f7;
+  font: inherit;
+  font-size: 10px;
+  background: #080d11;
+  border: 1px solid rgba(0, 255, 204, .38);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#megaroad-radio #playlist-select:focus-visible {
+  outline: 2px solid #00ffcc;
+  outline-offset: 2px;
+}
+
+#megaroad-radio #playlist-select option { color: #f3f5f7; background: #080d11; }
+
+/* El iframe de YouTube queda cargado para que sus controles sigan funcionando,
+   pero no ocupa espacio en la interfaz de la radio. */
+#megaroad-radio .radio-video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#megaroad-radio #youtube-player,
+#megaroad-radio #youtube-player iframe { width: 1px; height: 1px; border: 0; }
+
+#megaroad-radio #track-info {
+  display: flex;
+  min-height: 42px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+
+#megaroad-radio .radio-track-label {
+  color: #ff9b54;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+#megaroad-radio #track-title {
+  min-height: 18px;
+  color: #f3f5f7;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#megaroad-radio #progress-container {
+  width: 100%;
+  height: 7px;
+  margin: 0 0 5px;
+  overflow: hidden;
+  background: #172622;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#megaroad-radio #progress-container:focus-visible {
+  outline: 2px solid #00ffcc;
+  outline-offset: 2px;
+}
+
+#megaroad-radio #progress-bar {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #00b894, #00ffcc);
+  border-radius: inherit;
+  box-shadow: none;
+  transition: width .15s linear;
+}
+
+#megaroad-radio #time-display {
+  margin: 0;
+  color: #c4d3d1;
+  font-family: monospace;
+  font-size: 10px;
+  text-align: right;
+}
+
+#megaroad-radio #player-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+#megaroad-radio .radio-transport-controls,
+#megaroad-radio .radio-mode-controls {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#megaroad-radio #player-controls button {
+  display: grid;
+  box-sizing: border-box;
+  width: 36px;
+  height: 34px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  color: #00ffcc;
+  background: #050608;
+  border: 1px solid rgba(0, 255, 204, .56);
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+#megaroad-radio #player-controls button:hover { filter: brightness(1.2); box-shadow: 0 0 12px rgba(0, 255, 204, .16); }
+#megaroad-radio #player-controls button:focus-visible { outline: 2px solid #f3f5f7; outline-offset: 2px; }
+#megaroad-radio #player-controls #playBtn { color: #ffd166; border-color: rgba(255, 209, 102, .7); }
+#megaroad-radio #player-controls #playBtn.is-playing { color: #241707; background: linear-gradient(145deg, #ffe08a, #e9a832); border-color: #ffcf69; box-shadow: 0 0 12px rgba(255, 198, 94, .24); }
+#megaroad-radio #player-controls #pauseBtn { color: #bd9cff; border-color: rgba(189, 156, 255, .66); }
+#megaroad-radio #player-controls #stopBtn { color: #ff7770; border-color: rgba(255, 119, 112, .62); }
+#megaroad-radio #player-controls #randomBtn { color: #ff9b54; border-color: rgba(255, 155, 84, .66); }
+#megaroad-radio #player-controls #repeatBtn { color: #f3f5f7; border-color: rgba(243, 245, 247, .58); }
+#megaroad-radio #player-controls #randomBtn[aria-pressed="true"] { color: #25160b; background: #ff9b54; border-color: #ffb274; }
+#megaroad-radio #player-controls #repeatBtn[aria-pressed="true"] { color: #11151a; background: #f3f5f7; border-color: #fff; }
+
+#megaroad-radio .radio-control-icon { display: block; width: 16px; height: 16px; fill: currentColor; }
+#megaroad-radio .radio-mode .radio-control-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#megaroad-radio #playBtn .radio-control-icon { width: 18px; height: 18px; }
+#megaroad-radio #pauseBtn .radio-control-icon { width: 17px; height: 17px; }
+
+@media (max-width: 768px) {
+  #megaroad-radio { padding: 14px; }
+  #megaroad-radio .radio-title { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #megaroad-radio #player-controls button,
+  #megaroad-radio #progress-bar { transition: none; }
+}
