@@ -7,7 +7,7 @@
   <title>Biblioteca Online | La Bitácora del Megaroad</title>
   <link rel="icon" href="img/favicon.ico">
   <link rel="stylesheet" href="css/indexstyle.css">
-  <link rel="stylesheet" href="css/lecturas.css?v=20261230-oriental-switch-12">
+  <link rel="stylesheet" href="css/lecturas.css?v=20261230-radio-controls-13">
   <link rel="stylesheet" href="css/site-components.css">
 </head>
 <body class="logo-only-page">
@@ -36,14 +36,34 @@
       <p id="pdf-status" class="pdf-status" role="status" aria-live="polite">Elegí una franquicia y un archivo para comenzar.</p>
     </section>
 
-    <aside class="lecturas-catalogo" aria-labelledby="catalogo-titulo">
-      <div class="catalogo-titulo">
-        <p class="catalogo-kicker">ARCHIVO DE LECTURA</p>
-        <h2 id="catalogo-titulo">Catálogo</h2>
-      </div>
-      <p id="catalogo-status" class="catalogo-status" role="status" aria-live="polite">Cargando catálogo…</p>
-      <ul id="lecturas-tree" class="lecturas-tree" aria-label="Catálogo de lecturas"></ul>
-    </aside>
+    <div class="lecturas-sidebar">
+      <aside id="megaroad-radio" aria-label="Megaroad Radio">
+        <div class="radio-heading"><span class="radio-icon" aria-hidden="true">◉</span><h3 class="radio-title">MEGAROAD RADIO</h3></div>
+        <label class="radio-select-label" for="franchise-select">Elegí franquicia</label>
+        <select id="franchise-select" aria-label="Elegí franquicia"></select>
+        <label class="radio-select-label" for="playlist-select">Elegí música</label>
+        <select id="playlist-select" aria-label="Playlist de la franquicia" disabled><option value="">Cargando playlists...</option></select>
+        <div class="radio-video"><div id="youtube-player"></div></div>
+        <div id="track-info"><span id="track-title">Seleccioná una lista de reproducción</span></div>
+        <div id="progress-container" title="Ir a una posición de la canción" role="progressbar" aria-label="Progreso de la canción"><div id="progress-bar"></div></div>
+        <div id="time-display">0:00 / 0:00</div>
+        <div id="player-controls">
+          <button id="prevBtn" type="button" title="Anterior" aria-label="Canción anterior">⏮</button>
+          <button id="playBtn" type="button" title="Reproducir" aria-label="Reproducir">▶</button>
+          <button id="pauseBtn" type="button" title="Pausar" aria-label="Pausar">Ⅱ</button>
+          <button id="stopBtn" type="button" title="Detener" aria-label="Detener">■</button>
+          <button id="nextBtn" type="button" title="Siguiente" aria-label="Canción siguiente">⏭</button>
+        </div>
+      </aside>
+      <aside class="lecturas-catalogo" aria-labelledby="catalogo-titulo">
+        <div class="catalogo-titulo">
+          <p class="catalogo-kicker">ARCHIVO DE LECTURA</p>
+          <h2 id="catalogo-titulo">Catálogo</h2>
+        </div>
+        <p id="catalogo-status" class="catalogo-status" role="status" aria-live="polite">Cargando catálogo…</p>
+        <ul id="lecturas-tree" class="lecturas-tree" aria-label="Catálogo de lecturas"></ul>
+      </aside>
+    </div>
   </main>
 
   <details id="lecturas-debug" class="lecturas-debug" open hidden>
@@ -75,6 +95,7 @@
 
   <script src="js/vendor/jszip-3.10.1.min.js" defer></script>
   <script src="js/lecturas.js?v=20261230-oriental-turn-7" defer></script>
+  <script src="js/radio.js" defer></script>
   <script src="js/site-shell.js" defer></script>
 </body>
 </html>
