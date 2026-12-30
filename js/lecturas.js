@@ -614,11 +614,16 @@
 
   function createFormat(format) {
     const files = Array.isArray(format.archivos) ? format.archivos : [];
-    const children = files.map(file => createMenu(
-      file.titulo || "Título sin nombre",
-      [createFileButton(file, format.id, file.lecturaLabel || "Abrir lectura")],
-      "work-menu"
-    ));
+    const children = files.map(file => {
+      const volumes = Array.isArray(file.tomos) && file.tomos.length
+        ? file.tomos
+        : [{ titulo: file.lecturaLabel || "Abrir lectura" }];
+      return createMenu(
+        file.titulo || "Título sin nombre",
+        volumes.map(volume => createFileButton(file, format.id, volume.titulo || "Tomo")),
+        "work-menu"
+      );
+    });
     if (!children.length) {
       const emptyItem = document.createElement("li");
       emptyItem.className = "estado";
