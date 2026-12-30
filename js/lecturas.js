@@ -473,6 +473,49 @@
 
   async function loadTorrentClient() {
     if (!torrentClientPromise) {
+      // WebTorrent 3 uses the newer Uint8Array base64/hex helpers. Older
+      // Chromium versions do not provide them, so add compatible fallbacks
+      // before importing the module (its helpers are captured at import time).
+      if (typeof Uint8Array.prototype.toBase64 !== "function") {
+        Object.defineProperty(Uint8Array.prototype, "toBase64", {
+          configurable: true,
+          writable: true,
+          value: function () {
+            let binary = "";
+            const chunkSize = 0x8000;
+            for (let offset = 0; offset < this.length; offset += chunkSize) {
+              binary += String.fromCharCode(...this.subarray(offset, offset + chunkSize));
+            }
+            return btoa(binary);
+          }
+        });
+      }
+      if (typeof Uint8Array.fromBase64 !== "function") {
+        Object.defineProperty(Uint8Array, "fromBase64", {
+          configurable: true,
+          writable: true,
+          value: value => Uint8Array.from(atob(value), character => character.charCodeAt(0))
+        });
+      }
+      if (typeof Uint8Array.prototype.toHex !== "function") {
+        Object.defineProperty(Uint8Array.prototype, "toHex", {
+          configurable: true,
+          writable: true,
+          value: function () {
+            return Array.from(this, byte => byte.toString(16).padStart(2, "0")).join("");
+          }
+        });
+      }
+      if (typeof Uint8Array.fromHex !== "function") {
+        Object.defineProperty(Uint8Array, "fromHex", {
+          configurable: true,
+          writable: true,
+          value: value => {
+            if (value.length % 2 || /[^\da-f]/i.test(value)) throw new TypeError("Cadena hexadecimal inválida.");
+            return Uint8Array.from(value.match(/.{2}/g) || [], pair => parseInt(pair, 16));
+          }
+        });
+      }
       logEvent("Cargando WebTorrent para navegador; requiere rastreadores WebSocket y pares compatibles.");
       torrentClientPromise = import("https://esm.sh/webtorrent@3.0.21/dist/webtorrent.min.js")
         .then(module => {
