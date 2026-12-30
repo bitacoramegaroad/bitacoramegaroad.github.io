@@ -98,21 +98,10 @@
   async function loadPdfJs() {
     if (!window.pdfReaderPromise) {
       logEvent("Cargando PDF.js para convertir páginas del PDF al visor de libro.");
-      if (typeof Map.prototype.getOrInsertComputed !== "function") {
-        Object.defineProperty(Map.prototype, "getOrInsertComputed", {
-          configurable: true,
-          writable: true,
-          value: function (key, callback) {
-            if (this.has(key)) return this.get(key);
-            const value = callback(key);
-            this.set(key, value);
-            return value;
-          }
-        });
-        logEvent("Compatibilidad agregada para navegadores sin Map.getOrInsertComputed.");
-      }
-      window.pdfReaderPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs").then(pdfjs => {
-        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs";
+      // PDF.js 5.5+ calls Map.prototype.getOrInsertComputed, which is not
+      // available in all supported Chromium builds. Pin the compatible 5.4 line.
+      window.pdfReaderPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/build/pdf.mjs").then(pdfjs => {
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/build/pdf.worker.mjs";
         logEvent("PDF.js quedó listo.");
         return pdfjs;
       }).catch(error => {
