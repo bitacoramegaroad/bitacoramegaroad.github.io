@@ -7,8 +7,9 @@
   <title>Biblioteca Online | La Bitácora del Megaroad</title>
   <link rel="icon" href="img/favicon.ico">
   <link rel="stylesheet" href="css/indexstyle.css">
-  <link rel="stylesheet" href="css/lecturas.css?v=20261230-expanded-radio-order-14">
+  <link rel="stylesheet" href="css/lecturas.css?v=20261230-library-radio-refresh-15">
   <link rel="stylesheet" href="css/site-components.css">
+  <link rel="stylesheet" href="css/radio.css?v=20261230-radio-v1">
 </head>
 <body class="logo-only-page">
   <header class="macross-header">
@@ -38,21 +39,35 @@
 
     <div class="lecturas-sidebar">
       <aside id="megaroad-radio" aria-label="Megaroad Radio">
-        <div class="radio-heading"><span class="radio-icon" aria-hidden="true">◉</span><h3 class="radio-title">MEGAROAD RADIO</h3></div>
-        <label class="radio-select-label" for="franchise-select">Elegí franquicia</label>
-        <select id="franchise-select" aria-label="Elegí franquicia"></select>
-        <label class="radio-select-label" for="playlist-select">Elegí música</label>
-        <select id="playlist-select" aria-label="Playlist de la franquicia" disabled><option value="">Cargando playlists...</option></select>
+        <div class="radio-heading">
+          <span class="radio-icon" aria-hidden="true">◉</span>
+          <h3 class="radio-title">MEGAROAD RADIO</h3>
+        </div>
+        <label class="radio-select-label" for="playlist-select">Lista de reproducción</label>
+        <select id="playlist-select" aria-label="Lista de reproducción" disabled>
+          <option value="">Cargando listas...</option>
+        </select>
         <div class="radio-video"><div id="youtube-player"></div></div>
-        <div id="track-info"><span id="track-title">Seleccioná una lista de reproducción</span></div>
-        <div id="progress-container" title="Ir a una posición de la canción" role="progressbar" aria-label="Progreso de la canción"><div id="progress-bar"></div></div>
+        <div id="track-info">
+          <span class="radio-track-label">TEMA ACTUAL</span>
+          <span id="track-title">Cargando listas de reproducción...</span>
+        </div>
+        <div id="progress-container" title="Ir a una posición de la canción" role="progressbar" aria-label="Progreso de la canción">
+          <div id="progress-bar"></div>
+        </div>
         <div id="time-display">0:00 / 0:00</div>
         <div id="player-controls">
-          <button id="prevBtn" type="button" title="Anterior" aria-label="Canción anterior">⏮</button>
-          <button id="playBtn" type="button" title="Reproducir" aria-label="Reproducir">▶</button>
-          <button id="pauseBtn" type="button" title="Pausar" aria-label="Pausar">Ⅱ</button>
-          <button id="stopBtn" type="button" title="Detener" aria-label="Detener">■</button>
-          <button id="nextBtn" type="button" title="Siguiente" aria-label="Canción siguiente">⏭</button>
+          <div class="radio-transport-controls">
+            <button id="prevBtn" type="button" title="Anterior" aria-label="Canción anterior"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5zm14 1v12L9 12z"/></svg></button>
+            <button id="playBtn" type="button" title="Reproducir" aria-label="Reproducir"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z"/></svg></button>
+            <button id="pauseBtn" type="button" title="Pausar" aria-label="Pausar"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+            <button id="stopBtn" type="button" title="Detener" aria-label="Detener"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button>
+            <button id="nextBtn" type="button" title="Siguiente" aria-label="Canción siguiente"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2zM5 6v12l10-6z"/></svg></button>
+          </div>
+          <div class="radio-mode-controls">
+            <button class="radio-mode" id="randomBtn" type="button" title="Aleatorio apagado" aria-label="Activar modo aleatorio" aria-pressed="false"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 20.5 3.5M21 16v5h-5M4 4l6 6m4 4 7 7"/></svg></button>
+            <button class="radio-mode" id="repeatBtn" type="button" title="Repetir lista apagado" aria-label="Activar repetición de lista" aria-pressed="false"><svg class="radio-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg></button>
+          </div>
         </div>
       </aside>
       <aside class="lecturas-catalogo" aria-labelledby="catalogo-titulo">
@@ -94,7 +109,7 @@
   </div>
 
   <script src="js/vendor/jszip-3.10.1.min.js" defer></script>
-  <script src="js/lecturas.js?v=20261230-catalog-volumes-10" defer></script>
+  <script src="js/lecturas.js?v=20261230-double-page-detect-11" defer></script>
   <script src="js/radio.js" defer></script>
   <script src="js/site-shell.js" defer></script>
 </body>
